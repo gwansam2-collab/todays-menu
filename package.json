@@ -1,0 +1,10 @@
+{
+  "name": "todays-menu",
+  "version": "1.0.0",
+  "private": true,
+  "description": "오늘의 메뉴는? 메뉴 돌림판과 관리자 화면",
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "@upstash/redis": "^1.34.0"
+  }
+}
