@@ -128,7 +128,7 @@ dialog::backdrop{background:rgba(27,21,18,.55)}
 </style>
 </head>
 <body>
-<header class="sign"><div class="in"><h1>오늘의 메뉴는?</h1><nav class="tabs" aria-label="화면"><a href="#" id="tplay">돌림판</a><a href="#admin" id="tadmin">메뉴 관리</a></nav></div></header>
+<header class="sign"><div class="in"><h1>오늘의 메뉴는?</h1><nav class="tabs" aria-label="화면"><a href="#" id="tplay">돌림판</a><a href="#free" id="tfree">빈 돌림판</a><a href="#admin" id="tadmin">메뉴 관리</a></nav></div></header>
 <main id="play">
   <section>
     <div class="wheelbox">
@@ -196,6 +196,36 @@ dialog::backdrop{background:rgba(27,21,18,.55)}
     </div>
   </section>
 </main>
+<main id="free" hidden>
+  <section>
+    <div class="wheelbox">
+      <canvas id="fwheel" width="1000" height="1000" aria-label="내가 채운 돌림판"></canvas>
+      <div class="pin" aria-hidden="true"></div>
+      <button class="hub" id="fspin">돌리기</button>
+    </div>
+    <p class="count" id="fcount"></p>
+  </section>
+  <section>
+    <div class="ticket" aria-live="polite">
+      <small id="flead">무엇이든 넣고 돌려 보세요</small>
+      <div class="name disp" id="fpick">?</div>
+      <div class="acts">
+        <button class="go" id="fout" disabled>이거 빼고 다시 돌리기</button>
+        <button id="fshare" disabled>이 돌림판 공유하기</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>돌림판에 뭘 넣을까요?</h2>
+      <form class="add" id="fform">
+        <input id="fn" placeholder="예: 회사 앞 국밥집, 편의점, 굶기" maxlength="200" aria-label="넣을 것">
+        <button type="submit">넣기</button>
+      </form>
+      <p class="note">메뉴가 아니어도 돼요. 오늘 커피 살 사람, 회식 장소, 주말 할 일까지. 쉼표로 여러 개를 한 번에 넣을 수 있어요. 최대 40개.</p>
+      <div class="mine" id="flist"></div>
+      <div class="acts"><button id="fclear" disabled>전부 지우기</button></div>
+    </div>
+  </section>
+</main>
 <section class="admin" id="admin" hidden>
   <div class="ahead">
     <div><h2>메뉴 관리</h2><p class="status" id="astatus">메뉴를 불러오는 중이에요…</p></div>
@@ -244,7 +274,7 @@ const MOODS={soup:"국물",spicy:"매운",light:"가볍게",hearty:"든든하게
 const COLS=["#d7261e","#ffc21a","#1b1512","#f06a3c","#fff2c2","#8a1a14"];
 const TXT={"#d7261e":"#fff","#ffc21a":"#1b1512","#1b1512":"#ffc21a","#f06a3c":"#1b1512","#fff2c2":"#1b1512","#8a1a14":"#fff"};
 const KEY="todays-menu-v1";
-let st={cats:[],moods:[],alg:[],dis:[],strict:false,side:false,snack:false,skip:true,hist:[],mine:[]};
+let st={free:[],cats:[],moods:[],alg:[],dis:[],strict:false,side:false,snack:false,skip:true,hist:[],mine:[]};
 try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 if(!Array.isArray(st.alg))st.alg=[];
 if(!Array.isArray(st.dis))st.dis=[];
@@ -269,11 +299,12 @@ function pool(){
 }
 let items=[],angle=0,spinning=false,current=null;
 const cv=$("wheel"),cx=cv.getContext("2d");
-function draw(){
+function draw(){drawWheel(cx,items,angle,loaded?"조건에 맞는 메뉴가 없어요":"메뉴를 불러오는 중…")}
+function drawWheel(cx,items,angle,msg){
   const S=1000,R=480,c=S/2;cx.clearRect(0,0,S,S);
   const n=items.length;
   if(!n){cx.fillStyle=getComputedStyle(document.body).backgroundColor;cx.beginPath();cx.arc(c,c,R,0,7);cx.fill();cx.strokeStyle="#d7261e";cx.lineWidth=10;cx.stroke();
-    cx.fillStyle="#d7261e";cx.font="44px 'Black Han Sans'";cx.textAlign="center";cx.fillText(loaded?"조건에 맞는 메뉴가 없어요":"메뉴를 불러오는 중…",c,c-180);return}
+    cx.fillStyle="#d7261e";cx.font="44px 'Black Han Sans'";cx.textAlign="center";cx.fillText(msg,c,c-180);return}
   const a=Math.PI*2/n;
   for(let i=0;i<n;i++){
     const s=angle+i*a-Math.PI/2,col=COLS[i%COLS.length===0&&i===n-1&&n%COLS.length===1?1:i%COLS.length];
@@ -381,9 +412,9 @@ let canEdit=false,src="loading",PW="",aCats=[],aLimit=150,editing=null,eC=[],eT=
 const PAGE=150;
 $("aalg").innerHTML+=Object.entries(ALG).map(([k,v])=>`<option value="${k}">${esc(v)} 포함</option>`).join("")+Object.entries(DIS).map(([k,v])=>`<option value="${k}">${esc(v)} 들어감</option>`).join("");
 $("atag").innerHTML+=Object.entries(MOODS).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("");
-function route(){const a=location.hash==="#admin";$("admin").hidden=!a;$("play").hidden=a;
-  $("tadmin").setAttribute("aria-current",a?"page":"false");$("tplay").setAttribute("aria-current",a?"false":"page");
-  if(a)renderAdmin();else draw()}
+function route(){const v=location.hash==="#admin"?"admin":location.hash==="#free"?"free":"play";
+  for(const k of ["admin","free","play"]){$(k).hidden=v!==k;$("t"+k).setAttribute("aria-current",v===k?"page":"false")}
+  if(v==="admin")renderAdmin();else if(v==="free")renderFree();else draw()}
 window.addEventListener("hashchange",route);
 function setStatus(t,warn){const e=$("astatus");e.textContent=t;e.className="status"+(warn?" warn":"")}
 function statusText(){
@@ -437,7 +468,7 @@ $("ea").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)ret
 $("abody").addEventListener("click",e=>{const b=e.target.closest("button[data-id]");if(!b||!canEdit)return;openEd(MENUS.find(m=>m.id===b.dataset.id))});
 $("anew").addEventListener("click",()=>canEdit&&openEd(null));
 $("ecancel").addEventListener("click",closeEd);
-function toast(msg,undo){$("tmsg").textContent=msg;$("tundo").hidden=!undo;$("toast").hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{$("toast").hidden=true;lastDel=null},undo?8000:3500)}
+function toast(msg,undo){if(undo!=="free")freeUndo=null;$("tmsg").textContent=msg;$("tundo").hidden=!undo;$("toast").hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{$("toast").hidden=true;lastDel=null;freeUndo=null},undo?8000:3500)}
 $("ef").addEventListener("submit",async e=>{e.preventDefault();
   const n=$("en").value.trim().replace(/\s+/g," ");
   if(!n)return $("eerr").textContent="메뉴 이름을 적어 주세요.";
@@ -453,12 +484,78 @@ $("edel").addEventListener("click",async()=>{if(!editing)return;const m=editing;
   try{await api("DELETE",{id:m.id});closeEd();lastDel={id:m.id,data:{n:m.n,c:m.c,t:m.t,a:m.a,s:m.s,d:m.d,k:m.k,p:m.p}};toast(`'${m.n}' 메뉴를 지웠어요`,true)}
   catch(err){$("eerr").textContent="지우지 못했어요. 다시 시도해 주세요."}
 });
-$("tundo").addEventListener("click",async()=>{if(!lastDel)return;const d=lastDel;lastDel=null;$("toast").hidden=true;
+$("tundo").addEventListener("click",async()=>{if(freeUndo){const f=freeUndo;freeUndo=null;$("toast").hidden=true;f();return}
+  if(!lastDel)return;const d=lastDel;lastDel=null;$("toast").hidden=true;
   try{await api("POST",{id:d.id,...d.data});toast(`'${d.data.n}' 메뉴를 되살렸어요`)}catch(err){toast("되돌리지 못했어요")}});
 function clean(id,d){
   if(!d||typeof d.n!=="string"||!d.n.trim())return null;
   return {id,n:d.n.trim().slice(0,30),c:Array.isArray(d.c)?CATS.filter(c=>d.c.includes(c)):[],t:Array.isArray(d.t)?Object.keys(MOODS).filter(k=>d.t.includes(k)):[],a:Array.isArray(d.a)?Object.keys(ALG).filter(k=>d.a.includes(k)):[],s:Array.isArray(d.s)?Object.keys(ALG).filter(k=>d.s.includes(k)):[],d:Array.isArray(d.d)?Object.keys(DIS).filter(k=>d.d.includes(k)):[],k:KIND[d.k]?d.k:"meal",p:Array.isArray(d.p)?d.p.filter(x=>typeof x==="string").slice(0,5):[]};
 }
+// 빈 돌림판: 사용자가 직접 채우는 돌림판
+const fcx=$("fwheel").getContext("2d");
+let fangle=0,fspinning=false,fwin=null,freeUndo=null;
+if(!Array.isArray(st.free))st.free=[];
+st.free=st.free.filter(x=>typeof x==="string"&&x.trim()).map(x=>x.trim().slice(0,20)).slice(0,40);
+const fItems=()=>st.free.map(n=>({n}));
+function drawFree(){drawWheel(fcx,fItems(),fangle,"아래에 넣고 싶은 걸 적어 주세요")}
+function renderFree(){
+  $("flist").innerHTML=st.free.length?st.free.map((n,i)=>`<span>${esc(n)}<button data-i="${i}" aria-label="${esc(n)} 빼기">✕</button></span>`).join(""):`<span class="empty" style="background:none;padding:0">아직 비어 있어요.</span>`;
+  const n=st.free.length;
+  $("fcount").textContent=n>=2?`${n}개가 올라가 있어요`:n===1?"하나 더 넣으면 돌릴 수 있어요":"두 개 이상 넣으면 돌릴 수 있어요";
+  $("fspin").disabled=fspinning||n<2;$("fclear").disabled=fspinning||!n;$("fshare").disabled=n<2;
+  $("fout").disabled=fspinning||fwin===null||n<3;
+  if(!fspinning)drawFree();
+}
+function setFree(list,msg){
+  const prev=st.free.slice();st.free=list;fwin=null;$("fpick").textContent="?";$("flead").textContent="무엇이든 넣고 돌려 보세요";
+  save();renderFree();needFont(st.free).then(()=>{if(!fspinning)drawFree()});
+  if(msg){freeUndo=()=>{st.free=prev;fwin=null;save();renderFree()};toast(msg,"free")}
+}
+function spinFree(){
+  const list=fItems();if(fspinning||list.length<2)return;
+  fspinning=true;renderFree();
+  const n=list.length,a=Math.PI*2/n,win=Math.floor(Math.random()*n);
+  const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const target=-(win*a+a/2)+(Math.random()-.5)*a*.7;
+  const base=fangle-(fangle%(Math.PI*2));
+  const end=base+Math.PI*2*(reduce?1:6)+((target%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
+  const start=fangle,dur=reduce?300:3800,t0=performance.now();
+  $("fpick").textContent="두구두구…";
+  const step=now=>{const k=Math.min(1,(now-t0)/dur),e=1-(1-k)**4;fangle=start+(end-start)*e;drawWheel(fcx,list,fangle,"");
+    if(k<1)requestAnimationFrame(step);else{fangle%=Math.PI*2;fspinning=false;fwin=win;$("flead").textContent="당첨!";$("fpick").textContent=list[win].n;renderFree()}};
+  requestAnimationFrame(step);
+}
+function addFree(text){
+  const add=text.split(/[,，\n]/).map(x=>x.trim().replace(/\s+/g," ").slice(0,20)).filter(Boolean);
+  const next=st.free.slice();let dup=0;
+  for(const x of add){if(next.includes(x)){dup++;continue}if(next.length>=40)break;next.push(x)}
+  if(next.length===st.free.length){toast(dup?"이미 들어 있어요":"40개까지만 넣을 수 있어요");return}
+  setFree(next);
+  if(next.length===40&&add.length-dup>next.length-st.free.length)toast("40개까지만 넣을 수 있어요");
+}
+$("fspin").addEventListener("click",spinFree);
+$("fform").addEventListener("submit",e=>{e.preventDefault();const v=$("fn").value;if(!v.trim())return;$("fn").value="";addFree(v);$("fn").focus()});
+$("flist").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b||fspinning)return;const l=st.free.slice();l.splice(+b.dataset.i,1);setFree(l)});
+$("fclear").addEventListener("click",()=>{if(fspinning)return;setFree([],"돌림판을 비웠어요")});
+$("fout").addEventListener("click",()=>{if(fwin===null||fspinning)return;const l=st.free.slice();const gone=l.splice(fwin,1)[0];setFree(l);$("flead").textContent=`'${gone}' 빼고 다시!`;spinFree()});
+$("fshare").addEventListener("click",async()=>{if(st.free.length<2)return;
+  const url=location.origin+"/?wheel="+encodeURIComponent(st.free.join("\n"))+"#free";
+  const text=fwin!==null&&st.free[fwin]?`돌림판 결과는 ${st.free[fwin]}! 같이 돌려 볼래요?`:"내가 만든 돌림판, 같이 돌려 볼래요?";
+  if(navigator.share){try{await navigator.share({title:"오늘의 메뉴는?",text,url});return}catch(e){if(e&&e.name==="AbortError")return}}
+  try{await copyText(text+" "+url);toast("돌림판 링크를 복사했어요. 카톡에 붙여 넣으세요")}
+  catch(e){toast("복사하지 못했어요. 주소: "+url)}
+});
+(function openSharedWheel(){
+  let w=null;try{w=new URLSearchParams(location.search).get("wheel")}catch(e){}
+  if(w===null)return;
+  const l=[...new Set(w.split("\n").map(x=>x.trim().replace(/\s+/g," ").slice(0,20)).filter(Boolean))].slice(0,40);
+  try{history.replaceState(null,"",location.pathname+"#free")}catch(e){}
+  if(l.length<2)return;
+  if(l.join("\n")===st.free.join("\n"))return;
+  setFree(l,st.free.length?"친구가 보낸 돌림판을 불러왔어요":"");
+  $("flead").textContent="친구가 보낸 돌림판이에요";
+})();
+needFont(st.free).then(()=>{if(!fspinning)drawFree()});
 let sharedDone=false;
 function openShared(){
   if(sharedDone)return;sharedDone=true;
