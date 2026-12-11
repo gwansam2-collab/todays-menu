@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>오늘의 메뉴는</title>
+<meta name="description" content="뭐 먹을지 고민될 때 돌림판을 돌려 보세요. 613가지 메뉴, 알레르기와 싫어하는 재료 거르기까지.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="오늘의 메뉴는?">
+<meta property="og:description" content="뭐 먹을지 고민될 때 돌림판을 돌려 보세요. 613가지 메뉴 중에서 골라 드려요.">
+<meta property="og:image" content="https://todays-menu-eight.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="점심이나 저녁 메뉴를 골라 주는 룰렛 앱입니다. 한식, 중식, 일식, 양식, 분식, 아시안, 고기, 해산물, 해장, 야식, 건강식, 디저트 등 610여 가지 메뉴에서 종류와 국물, 매운맛, 달달함 같은 취향을 고르고 돌림판을 돌리면 오늘 먹을 메뉴가 나옵니다. 내 메뉴를 추가하고 최근 먹은 메뉴를 빼 둘 수 있고, 한 메뉴가 여러 종류에 함께 속하고, 알레르기 재료나 고수처럼 싫어하는 재료를 골라 해당 메뉴를 뺄 수 있습니다. 관리자는 메뉴 관리 화면에서 전체 메뉴를 검색하고 이름, 종류, 특징을 고치거나 추가, 삭제할 수 있습니다. 메뉴 추천, 점심 룰렛, 뭐 먹지 고민 해결기.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&display=swap" rel="stylesheet">
@@ -134,6 +142,7 @@ dialog::backdrop{background:rgba(27,21,18,.55)}
       <div class="acts">
         <button class="go" id="eat">이걸로 먹을게요</button>
         <button id="again">다시 돌리기</button>
+        <button id="share" disabled>공유하기</button>
       </div>
     </div>
 
@@ -271,11 +280,11 @@ function refresh(){
   $("count").textContent=!loaded?"":total?`후보 ${total}개${total>24?" 중 24개를 골라 올렸어요. 돌릴 때마다 바뀌어요":""}`:"종류나 기분을 조금 풀어 주세요";
   $("spin").disabled=!total;draw();renderPick();
 }
-function show(m){
+function show(m,lead){
   current=m;$("pick").textContent=m?m.n:"?";
-  $("lead").textContent=m?"오늘의 메뉴는":"오늘 점심은 이거다";
+  $("lead").textContent=lead||(m?"오늘의 메뉴는":"오늘 점심은 이거다");
   $("tags").innerHTML=m?m.c.concat(m.t.map(x=>MOODS[x]).filter(Boolean)).concat(m.mine?["내 메뉴"]:[]).map(x=>`<span class="tag">${esc(x)}</span>`).join("")+(m.d.length?`<span class="warn">들어갈 수 있는 것: ${esc(m.d.map(x=>DIS[x]).join(", "))}</span>`:"")+(m.a.length?`<span class="warn">포함될 수 있는 알레르기 재료: ${esc(m.a.map(x=>ALG[x]).join(", "))}</span>`:""):"";
-  $("eat").disabled=!m;
+  $("eat").disabled=!m;$("share").disabled=!m;
 }
 function spin(){
   if(spinning)return;
@@ -423,8 +432,29 @@ function clean(id,d){
   if(!d||typeof d.n!=="string"||!d.n.trim())return null;
   return {id,n:d.n.trim().slice(0,30),c:Array.isArray(d.c)?CATS.filter(c=>d.c.includes(c)):[],t:Array.isArray(d.t)?Object.keys(MOODS).filter(k=>d.t.includes(k)):[],a:Array.isArray(d.a)?Object.keys(ALG).filter(k=>d.a.includes(k)):[],d:Array.isArray(d.d)?Object.keys(DIS).filter(k=>d.d.includes(k)):[]};
 }
+let sharedDone=false;
+function openShared(){
+  if(sharedDone)return;sharedDone=true;
+  let n="";try{n=(new URLSearchParams(location.search).get("menu")||"").trim().slice(0,30)}catch(e){}
+  if(!n)return;
+  const m=all().find(x=>x.n===n);
+  if(m)show(m,"친구가 고른 오늘의 메뉴는");
+  try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
+}
+function copyText(t){
+  if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t);
+  return new Promise((ok,no)=>{const a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();
+    try{document.execCommand("copy")?ok():no()}catch(e){no(e)}a.remove()});
+}
+$("share").addEventListener("click",async()=>{if(!current)return;
+  const url=location.origin+"/?menu="+encodeURIComponent(current.n);
+  const text=`오늘의 메뉴는 ${current.n}! 돌림판이 골라 줬어요.`;
+  if(navigator.share){try{await navigator.share({title:"오늘의 메뉴는?",text,url});return}catch(e){if(e&&e.name==="AbortError")return}}
+  try{await copyText(text+" "+url);toast("공유 링크를 복사했어요. 카톡에 붙여 넣으세요")}
+  catch(e){toast("복사하지 못했어요. 주소: "+url)}
+});
 function setMenus(list){MENUS=(Array.isArray(list)?list:[]).map(d=>clean(String(d.id||""),d)).filter(m=>m&&m.id);loaded=true;
-  if(!spinning)refresh();if(!$("admin").hidden)renderAdmin();else statusText()}
+  if(!spinning)refresh();if(!$("admin").hidden)renderAdmin();else statusText();openShared()}
 async function api(method,body){
   const r=await fetch("/api/menus",{method,headers:{"content-type":"application/json","x-admin-password":PW},body:JSON.stringify(body)});
   const j=await r.json().catch(()=>({}));
