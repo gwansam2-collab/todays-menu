@@ -166,8 +166,8 @@ dialog::backdrop{background:rgba(27,21,18,.55)}
     <div class="panel">
       <h2>알레르기가 있나요?</h2>
       <div class="chips" id="algs"></div>
-      <div class="chips strict"><button class="chip" id="strict" aria-pressed="false">양념까지 엄격하게 거르기</button></div>
-      <p class="note">기본은 주재료로 들어가는 메뉴만 빼요. 예를 들어 새우를 고르면 새우볶음밥, 짬뽕은 빠지고 김치찌개는 남아요. 알레르기가 심하다면 '양념까지 엄격하게'를 켜세요. 젓갈, 간장, 고추장, 굴소스처럼 양념에 조금 드는 것과 가게에 따라 들어가는 것까지 빼요. 메뉴 이름으로 추정한 정보라 식당마다 다를 수 있으니 꼭 확인하세요. 직접 추가한 내 메뉴는 거르지 않아요.</p>
+      <div class="chips strict"><button class="chip" id="strict" aria-pressed="false">깐깐 모드: 젓갈 한 방울도 못 지나가요</button></div>
+      <p class="note">기본은 주재료로 들어가는 메뉴만 빼요. 예를 들어 새우를 고르면 새우볶음밥, 짬뽕은 빠지고 김치찌개는 남아요. 알레르기가 심하다면 '깐깐 모드'를 켜세요. 젓갈, 간장, 고추장, 굴소스처럼 양념에 조금 드는 것과 가게에 따라 들어가는 것까지 빼요. 메뉴 이름으로 추정한 정보라 식당마다 다를 수 있으니 꼭 확인하세요. 직접 추가한 내 메뉴는 거르지 않아요.</p>
     </div>
     <div class="panel">
       <h2>최근 먹은 메뉴</h2>
@@ -313,6 +313,7 @@ function renderFilters(){
   chips($("moods"),Object.entries(MOODS),"moods");
   chips($("algs"),Object.entries(ALG),"alg");
   $("strict").setAttribute("aria-pressed",!!st.strict);
+  $("strict").textContent=st.strict?"깐깐 모드 켜짐: 양념 속까지 샅샅이 뒤지는 중":"깐깐 모드: 젓갈 한 방울도 못 지나가요";
   chips($("diss"),Object.entries(DIS),"dis");
   $("skip").setAttribute("aria-pressed",st.skip);
 }
