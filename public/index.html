@@ -58,7 +58,12 @@ button:hover{background:var(--soft)}
 #addc{margin-top:6px}
 .hist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .hist li{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;background:var(--soft);border-radius:8px}
-.hist time{color:var(--mute);white-space:nowrap}
+.hist time{color:var(--mute);white-space:nowrap;margin-left:auto}
+.hist li span{min-width:0}
+.hist li button{min-height:32px;border:0;padding:0 6px;background:none;color:var(--mute)}
+.hpick{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px;margin-top:10px}
+.hpick select{font:inherit;font-size:16px;min-height:44px;padding:0 8px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-width:0}
+@media(max-width:600px){.hpick{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hpick #hmenu{grid-column:1/-1;order:-1}.hpick button{grid-column:1/-1}}
 .empty{color:var(--mute)}
 .mine{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .mine span{display:inline-flex;align-items:center;gap:4px;background:var(--soft);border-radius:99px;padding:2px 4px 2px 12px}
@@ -154,6 +159,12 @@ dialog::backdrop{background:rgba(27,21,18,.55)}
     <div class="panel">
       <h2>최근 먹은 메뉴</h2>
       <div class="chips"><button class="chip" id="skip" aria-pressed="true">최근 3일 먹은 건 빼기</button></div>
+      <form class="hpick" id="hform">
+        <select id="hcat" aria-label="종류"><option value="">모든 종류</option></select>
+        <select id="hmenu" aria-label="먹은 메뉴"></select>
+        <select id="hday" aria-label="먹은 날"><option value="0">오늘</option><option value="1">어제</option><option value="2">2일 전</option><option value="3">3일 전</option><option value="4">4일 전</option><option value="5">5일 전</option><option value="6">6일 전</option></select>
+        <button type="submit">기록</button>
+      </form>
       <ul class="hist" id="hist" style="margin-top:10px"></ul>
     </div>
     <div class="panel">
@@ -258,7 +269,7 @@ function refresh(){
   if(items.length>24){const sh=items.slice();for(let i=sh.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[sh[i],sh[j]]=[sh[j],sh[i]]}items=sh.slice(0,24)}
   const total=pool().length;
   $("count").textContent=!loaded?"":total?`후보 ${total}개${total>24?" 중 24개를 골라 올렸어요. 돌릴 때마다 바뀌어요":""}`:"종류나 기분을 조금 풀어 주세요";
-  $("spin").disabled=!total;draw();
+  $("spin").disabled=!total;draw();renderPick();
 }
 function show(m){
   current=m;$("pick").textContent=m?m.n:"?";
@@ -292,8 +303,8 @@ function renderFilters(){
 }
 function ago(t){const d=Math.floor((new Date().setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/864e5);return d<=0?"오늘":d===1?"어제":d+"일 전"}
 function renderHist(){
-  const h=st.hist.slice().sort((x,y)=>y.t-x.t).slice(0,6);
-  $("hist").innerHTML=h.length?h.map(x=>`<li><span>${esc(x.n)}</span><time>${ago(x.t)}</time></li>`).join("")+(st.sample?`<li class="empty" style="background:none;padding:2px 0">예시 기록이에요. 첫 메뉴를 고르면 사라져요.</li>`:""):`<li class="empty">아직 기록이 없어요</li>`;
+  const h=st.hist.slice().sort((x,y)=>y.t-x.t).slice(0,8);
+  $("hist").innerHTML=h.length?h.map(x=>`<li><span>${esc(x.n)}</span><time>${ago(x.t)}</time><button data-t="${x.t}" data-n="${esc(x.n)}" aria-label="${esc(x.n)} 기록 지우기">✕</button></li>`).join("")+(st.sample?`<li class="empty" style="background:none;padding:2px 0">예시 기록이에요. 첫 메뉴를 기록하면 사라져요.</li>`:""):`<li class="empty">아직 기록이 없어요</li>`;
 }
 function renderMine(){
   $("mine").innerHTML=st.mine.length?st.mine.map((m,i)=>`<span>${esc(m.n)} · ${esc(m.c.join(", "))}<button data-i="${i}" aria-label="${esc(m.n)} 삭제">✕</button></span>`).join(""):`<span class="empty" style="background:none;padding:0">단골집 메뉴를 넣어 두면 돌림판에 같이 올라가요.</span>`;
@@ -306,6 +317,22 @@ $("algs").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)r
 $("skip").addEventListener("click",()=>{st.skip=!st.skip;save();renderFilters();refresh()});
 $("spin").addEventListener("click",spin);
 $("again").addEventListener("click",spin);
+$("hcat").innerHTML+=CATS.map(c=>`<option>${esc(c)}</option>`).join("");
+function renderPick(){
+  const c=$("hcat").value,cur=$("hmenu").value;
+  const names=[...new Set(all().filter(m=>!c||m.c.includes(c)).map(m=>m.n))].sort((a,b)=>a.localeCompare(b,"ko"));
+  $("hmenu").innerHTML=`<option value="">${names.length?"먹은 메뉴를 고르세요":"메뉴가 없어요"}</option>`+names.map(n=>`<option${n===cur?" selected":""}>${esc(n)}</option>`).join("");
+}
+$("hcat").addEventListener("change",renderPick);
+$("hform").addEventListener("submit",e=>{e.preventDefault();const n=$("hmenu").value;if(!n){$("hmenu").focus();return}
+  if(st.sample){st.hist=[];delete st.sample}
+  const k=+$("hday").value,d=new Date();
+  const t=k===0?Date.now():(d.setDate(d.getDate()-k),d.setHours(12,0,0,0),d.getTime());
+  st.hist.push({n,t});st.hist=st.hist.slice(-30);save();renderHist();refresh();
+  $("hmenu").value="";toast(`'${n}' ${k===0?"오늘":k===1?"어제":k+"일 전"} 먹은 걸로 기록했어요`)});
+$("hist").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(!b)return;
+  const i=st.hist.findIndex(h=>String(h.t)===b.dataset.t&&h.n===b.dataset.n);if(i<0)return;
+  st.hist.splice(i,1);save();renderHist();refresh()});
 $("eat").addEventListener("click",()=>{if(!current)return;if(st.sample){st.hist=[];delete st.sample}
   st.hist.push({n:current.n,t:Date.now()});st.hist=st.hist.slice(-30);save();renderHist();
   $("lead").textContent="맛있게 드세요!";$("eat").disabled=true;refresh()});
