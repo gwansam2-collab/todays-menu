@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>오늘의 메뉴는</title>
-<meta name="claude:search" content="점심이나 저녁 메뉴를 골라 주는 룰렛 앱입니다. 한식, 중식, 일식, 양식, 분식, 아시안, 고기, 해산물, 해장, 야식, 건강식, 디저트 등 610여 가지 메뉴에서 종류와 국물, 매운맛, 달달함 같은 취향을 고르고 돌림판을 돌리면 오늘 먹을 메뉴가 나옵니다. 내 메뉴를 추가하고 최근 먹은 메뉴를 빼 둘 수 있고, 한 메뉴가 여러 종류에 함께 속하고, 알레르기 재료를 골라 해당 메뉴를 뺄 수 있습니다. 관리자는 메뉴 관리 화면에서 전체 메뉴를 검색하고 이름, 종류, 특징을 고치거나 추가, 삭제할 수 있습니다. 메뉴 추천, 점심 룰렛, 뭐 먹지 고민 해결기.">
+<meta name="claude:search" content="점심이나 저녁 메뉴를 골라 주는 룰렛 앱입니다. 한식, 중식, 일식, 양식, 분식, 아시안, 고기, 해산물, 해장, 야식, 건강식, 디저트 등 610여 가지 메뉴에서 종류와 국물, 매운맛, 달달함 같은 취향을 고르고 돌림판을 돌리면 오늘 먹을 메뉴가 나옵니다. 내 메뉴를 추가하고 최근 먹은 메뉴를 빼 둘 수 있고, 한 메뉴가 여러 종류에 함께 속하고, 알레르기 재료나 고수처럼 싫어하는 재료를 골라 해당 메뉴를 뺄 수 있습니다. 관리자는 메뉴 관리 화면에서 전체 메뉴를 검색하고 이름, 종류, 특징을 고치거나 추가, 삭제할 수 있습니다. 메뉴 추천, 점심 룰렛, 뭐 먹지 고민 해결기.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
@@ -41,7 +41,7 @@ main{max-width:1240px;margin:auto;padding:clamp(20px,3vw,40px) max(5vw,16px);dis
 .ticket .name{font-size:clamp(40px,7vw,72px);margin:6px 0 4px;min-height:1.05em}
 .ticket .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .warn{display:block;width:100%;margin-top:6px;font-size:14px}
-#algs .chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+#algs .chip[aria-pressed=true],#diss .chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .tag{font-size:13px;padding:3px 10px;border-radius:99px;background:#1b1512;color:var(--yolk);white-space:nowrap}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 button{font:inherit;font-size:16px;min-height:44px;padding:0 16px;border-radius:8px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
@@ -142,6 +142,11 @@ dialog::backdrop{background:rgba(27,21,18,.55)}
       <p class="note">아무것도 안 고르면 전부 후보에 들어가요. 종류는 여러 개 고르면 하나라도 해당하는 메뉴가 나와요.</p>
     </div>
     <div class="panel">
+      <h2>싫어하는 게 있나요?</h2>
+      <div class="chips" id="diss"></div>
+      <p class="note">고른 재료가 들어가거나 올라가는 메뉴는 돌림판에서 빠져요. 고수는 쌀국수, 태국·인도 커리, 마라탕, 타코처럼 고명으로 자주 올라가는 메뉴를 넓게 잡았어요.</p>
+    </div>
+    <div class="panel">
       <h2>알레르기가 있나요?</h2>
       <div class="chips" id="algs"></div>
       <p class="note">고른 재료가 들어갈 수 있는 메뉴는 돌림판에서 빠져요. 메뉴 이름으로 추정한 정보라 식당마다 다를 수 있으니, 알레르기가 심하다면 꼭 식당에 확인하세요. 간장·고추장·된장에는 대부분 대두와 밀이 들어 있어요. 직접 추가한 내 메뉴는 거르지 않아요.</p>
@@ -176,12 +181,12 @@ dialog::backdrop{background:rgba(27,21,18,.55)}
   <div class="atools">
     <input id="aq" type="search" placeholder="메뉴 이름으로 찾기" aria-label="메뉴 검색">
     <select id="atag" aria-label="특징으로 거르기"><option value="">모든 특징</option></select>
-    <select id="aalg" aria-label="알레르기 재료로 거르기"><option value="">알레르기 재료 전체</option></select>
+    <select id="aalg" aria-label="알레르기 재료로 거르기"><option value="">재료 전체</option></select>
     <select id="asort" aria-label="정렬"><option value="cat">종류순</option><option value="name">이름순</option></select>
   </div>
   <div class="chips acats" id="acats"></div>
   <p class="acount" id="acount"></p>
-  <div class="scroll"><table class="stack"><thead><tr><th>메뉴</th><th>종류</th><th>특징</th><th>알레르기</th><th></th></tr></thead><tbody id="abody"></tbody></table></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>메뉴</th><th>종류</th><th>특징</th><th>알레르기·싫은 재료</th><th></th></tr></thead><tbody id="abody"></tbody></table></div>
   <button class="more" id="amore" hidden>더 보기</button>
 </section>
 <dialog id="dlg" aria-labelledby="dlt">
@@ -191,6 +196,7 @@ dialog::backdrop{background:rgba(27,21,18,.55)}
     <div class="field"><span class="lb">종류 (여러 개 가능)</span><div class="chips" id="ec"></div></div>
     <div class="field"><span class="lb">특징</span><div class="chips" id="et"></div></div>
     <div class="field"><span class="lb">포함될 수 있는 알레르기 재료</span><div class="chips" id="ea"></div></div>
+    <div class="field"><span class="lb">들어가거나 올라갈 수 있는 것 (싫어하는 재료)</span><div class="chips" id="ed"></div></div>
     <p class="err" id="eerr" role="alert"></p>
     <div class="dacts"><button type="button" class="del" id="edel">삭제</button><button type="button" id="ecancel">취소</button><button type="submit" class="go" id="esave">저장</button></div>
   </form>
@@ -200,14 +206,16 @@ dialog::backdrop{background:rgba(27,21,18,.55)}
 {
 const CATS=["한식", "중식", "일식", "양식", "분식", "아시안", "고기", "패스트푸드", "해산물", "해장", "야식·술안주", "건강식", "디저트·카페"];
 const ALG={egg:"계란",milk:"우유",buckwheat:"메밀",peanut:"땅콩",nut:"견과류",soy:"대두",wheat:"밀",crustacean:"새우·게",fish:"생선",shellfish:"조개·굴",squid:"오징어·문어",pork:"돼지고기",beef:"쇠고기",chicken:"닭고기",tomato:"토마토"};
+const DIS={cilantro:"고수",cucumber:"오이",mushroom:"버섯",offal:"내장·순대",raw:"날것(회·육회)"};
 const MOODS={soup:"국물",spicy:"매운",light:"가볍게",hearty:"든든하게",rice:"밥",noodle:"면",sweet:"달달하게"};
 
 const COLS=["#d7261e","#ffc21a","#1b1512","#f06a3c","#fff2c2","#8a1a14"];
 const TXT={"#d7261e":"#fff","#ffc21a":"#1b1512","#1b1512":"#ffc21a","#f06a3c":"#1b1512","#fff2c2":"#1b1512","#8a1a14":"#fff"};
 const KEY="todays-menu-v1";
-let st={cats:[],moods:[],alg:[],skip:true,hist:[],mine:[]};
+let st={cats:[],moods:[],alg:[],dis:[],skip:true,hist:[],mine:[]};
 try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 if(!Array.isArray(st.alg))st.alg=[];
+if(!Array.isArray(st.dis))st.dis=[];
 if(!st.hist.length){const d=Date.now(),D=864e5;st.hist=[{n:"김치찌개",t:d-D},{n:"짜장면",t:d-2*D},{n:"샐러드",t:d-5*D}];st.sample=true}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -215,11 +223,11 @@ const $=id=>document.getElementById(id);
 const cl=c=>Array.isArray(c)?c:[c];
 st.mine=st.mine.map(m=>({n:m.n,c:cl(m.c)}));
 let MENUS=[],loaded=false;
-const all=()=>MENUS.concat(st.mine.map(m=>({n:m.n,c:m.c,t:[],a:[],mine:true})));
+const all=()=>MENUS.concat(st.mine.map(m=>({n:m.n,c:m.c,t:[],a:[],d:[],mine:true})));
 const recent=()=>{const lim=Date.now()-3*864e5;return new Set(st.hist.filter(h=>h.t>lim).map(h=>h.n))};
 function pool(){
   const r=st.skip?recent():new Set();
-  let p=all().filter(m=>(!st.cats.length||m.c.some(c=>st.cats.includes(c)))&&!r.has(m.n)&&!(st.alg.length&&m.a.some(x=>st.alg.includes(x))));
+  let p=all().filter(m=>(!st.cats.length||m.c.some(c=>st.cats.includes(c)))&&!r.has(m.n)&&!(st.alg.length&&m.a.some(x=>st.alg.includes(x)))&&!(st.dis.length&&m.d.some(x=>st.dis.includes(x))));
   if(st.moods.length){const q=p.filter(m=>m.mine||st.moods.every(x=>m.t.includes(x)));p=q}
   return p;
 }
@@ -255,7 +263,7 @@ function refresh(){
 function show(m){
   current=m;$("pick").textContent=m?m.n:"?";
   $("lead").textContent=m?"오늘의 메뉴는":"오늘 점심은 이거다";
-  $("tags").innerHTML=m?m.c.concat(m.t.map(x=>MOODS[x]).filter(Boolean)).concat(m.mine?["내 메뉴"]:[]).map(x=>`<span class="tag">${esc(x)}</span>`).join("")+(m.a.length?`<span class="warn">포함될 수 있는 재료: ${esc(m.a.map(x=>ALG[x]).join(", "))}</span>`:""):"";
+  $("tags").innerHTML=m?m.c.concat(m.t.map(x=>MOODS[x]).filter(Boolean)).concat(m.mine?["내 메뉴"]:[]).map(x=>`<span class="tag">${esc(x)}</span>`).join("")+(m.d.length?`<span class="warn">들어갈 수 있는 것: ${esc(m.d.map(x=>DIS[x]).join(", "))}</span>`:"")+(m.a.length?`<span class="warn">포함될 수 있는 알레르기 재료: ${esc(m.a.map(x=>ALG[x]).join(", "))}</span>`:""):"";
   $("eat").disabled=!m;
 }
 function spin(){
@@ -279,6 +287,7 @@ function renderFilters(){
   chips($("cats"),CATS.map(c=>[c,c]),"cats");
   chips($("moods"),Object.entries(MOODS),"moods");
   chips($("algs"),Object.entries(ALG),"alg");
+  chips($("diss"),Object.entries(DIS),"dis");
   $("skip").setAttribute("aria-pressed",st.skip);
 }
 function ago(t){const d=Math.floor((new Date().setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/864e5);return d<=0?"오늘":d===1?"어제":d+"일 전"}
@@ -292,6 +301,7 @@ function renderMine(){
 function toggle(arr,k){const i=st[arr].indexOf(k);i<0?st[arr].push(k):st[arr].splice(i,1)}
 $("cats").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;toggle("cats",b.dataset.k);save();renderFilters();refresh()});
 $("moods").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;toggle("moods",b.dataset.k);save();renderFilters();refresh()});
+$("diss").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;toggle("dis",b.dataset.k);save();renderFilters();refresh()});
 $("algs").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;toggle("alg",b.dataset.k);save();renderFilters();refresh()});
 $("skip").addEventListener("click",()=>{st.skip=!st.skip;save();renderFilters();refresh()});
 $("spin").addEventListener("click",spin);
@@ -309,9 +319,9 @@ $("addf").addEventListener("submit",e=>{e.preventDefault();const n=$("addn").val
 $("mine").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b)return;st.mine.splice(+b.dataset.i,1);save();renderMine();refresh()});
 renderFilters();renderHist();renderMine();show(null);refresh();
 /* ---------- 메뉴 관리 ---------- */
-let canEdit=false,src="loading",PW="",aCats=[],aLimit=150,editing=null,eC=[],eT=[],eA=[],lastDel=null,toastT=0;
+let canEdit=false,src="loading",PW="",aCats=[],aLimit=150,editing=null,eC=[],eT=[],eA=[],eD=[],lastDel=null,toastT=0;
 const PAGE=150;
-$("aalg").innerHTML+=Object.entries(ALG).map(([k,v])=>`<option value="${k}">${esc(v)} 포함</option>`).join("");
+$("aalg").innerHTML+=Object.entries(ALG).map(([k,v])=>`<option value="${k}">${esc(v)} 포함</option>`).join("")+Object.entries(DIS).map(([k,v])=>`<option value="${k}">${esc(v)} 들어감</option>`).join("");
 $("atag").innerHTML+=Object.entries(MOODS).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("");
 function route(){const a=location.hash==="#admin";$("admin").hidden=!a;$("play").hidden=a;
   $("tadmin").setAttribute("aria-current",a?"page":"false");$("tplay").setAttribute("aria-current",a?"false":"page");
@@ -325,7 +335,7 @@ function statusText(){
 }
 function aFiltered(){
   const q=$("aq").value.trim().toLowerCase(),tg=$("atag").value,al=$("aalg").value;
-  let l=MENUS.filter(m=>(!q||m.n.toLowerCase().includes(q))&&(!aCats.length||m.c.some(c=>aCats.includes(c)))&&(!tg||m.t.includes(tg))&&(!al||m.a.includes(al)));
+  let l=MENUS.filter(m=>(!q||m.n.toLowerCase().includes(q))&&(!aCats.length||m.c.some(c=>aCats.includes(c)))&&(!tg||m.t.includes(tg))&&(!al||m.a.includes(al)||m.d.includes(al)));
   const byName=(a,b)=>a.n.localeCompare(b.n,"ko");
   l.sort($("asort").value==="name"?byName:(a,b)=>(CATS.indexOf(a.c[0])-CATS.indexOf(b.c[0]))||byName(a,b));
   return l;
@@ -335,7 +345,7 @@ function renderAdmin(){
   $("acats").innerHTML=CATS.map(c=>`<button class="chip" data-k="${esc(c)}" aria-pressed="${aCats.includes(c)}">${esc(c)}<b>${cnt[c]||0}</b></button>`).join("");
   const l=aFiltered(),shown=l.slice(0,aLimit);
   $("acount").textContent=`전체 ${MENUS.length}개 중 ${l.length}개${l.length>shown.length?`, ${shown.length}개 표시`:""}`;
-  $("abody").innerHTML=shown.length?shown.map(m=>`<tr><td class="nm" data-l="메뉴">${esc(m.n)}</td><td data-l="종류">${m.c.map(c=>`<span class="tag">${esc(c)}</span>`).join("")}</td><td data-l="특징">${m.t.map(t=>`<span class="tag lt">${esc(MOODS[t]||t)}</span>`).join("")}</td><td data-l="알레르기" class="al">${esc(m.a.map(x=>ALG[x]).join(", "))}</td><td class="ed"><button data-id="${esc(m.id)}" ${canEdit?"":"disabled"}>편집</button></td></tr>`).join(""):`<tr><td colspan="5" class="empty">조건에 맞는 메뉴가 없어요.</td></tr>`;
+  $("abody").innerHTML=shown.length?shown.map(m=>`<tr><td class="nm" data-l="메뉴">${esc(m.n)}</td><td data-l="종류">${m.c.map(c=>`<span class="tag">${esc(c)}</span>`).join("")}</td><td data-l="특징">${m.t.map(t=>`<span class="tag lt">${esc(MOODS[t]||t)}</span>`).join("")}</td><td data-l="알레르기·싫은 재료" class="al">${esc(m.a.map(x=>ALG[x]).join(", "))}${m.d.length?`<br><b>${esc(m.d.map(x=>DIS[x]).join(", "))}</b>`:""}</td><td class="ed"><button data-id="${esc(m.id)}" ${canEdit?"":"disabled"}>편집</button></td></tr>`).join(""):`<tr><td colspan="5" class="empty">조건에 맞는 메뉴가 없어요.</td></tr>`;
   $("amore").hidden=l.length<=shown.length;
   $("anew").disabled=!canEdit;$("aout").hidden=!canEdit;$("alogin").hidden=canEdit||src!=="api";statusText();
 }
@@ -347,17 +357,19 @@ $("amore").addEventListener("click",()=>{aLimit+=PAGE;renderAdmin()});
 $("acats").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const k=b.dataset.k,i=aCats.indexOf(k);i<0?aCats.push(k):aCats.splice(i,1);aLimit=PAGE;renderAdmin()});
 function eChips(){
   $("ec").innerHTML=CATS.map(c=>`<button type="button" class="chip" data-k="${esc(c)}" aria-pressed="${eC.includes(c)}">${esc(c)}</button>`).join("");
+  $("ed").innerHTML=Object.entries(DIS).map(([k,v])=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${eD.includes(k)}">${esc(v)}</button>`).join("");
   $("ea").innerHTML=Object.entries(ALG).map(([k,v])=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${eA.includes(k)}">${esc(v)}</button>`).join("");
   $("et").innerHTML=Object.entries(MOODS).map(([k,v])=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${eT.includes(k)}">${esc(v)}</button>`).join("");
 }
 function openEd(m){
   editing=m||null;$("dlt").textContent=m?"메뉴 편집":"새 메뉴 추가";$("en").value=m?m.n:"";
-  eC=m?m.c.slice():aCats.slice(0,1);eT=m?m.t.slice():[];eA=m?m.a.slice():[];$("eerr").textContent="";$("edel").hidden=!m;$("esave").disabled=false;eChips();
+  eC=m?m.c.slice():aCats.slice(0,1);eT=m?m.t.slice():[];eA=m?m.a.slice():[];eD=m?m.d.slice():[];$("eerr").textContent="";$("edel").hidden=!m;$("esave").disabled=false;eChips();
   const d=$("dlg");if(d.showModal)d.showModal();else d.setAttribute("open","");$("en").focus();
 }
 const closeEd=()=>{const d=$("dlg");if(d.close)d.close();else d.removeAttribute("open")};
 $("ec").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const k=b.dataset.k,i=eC.indexOf(k);i<0?eC.push(k):eC.splice(i,1);eChips()});
 $("et").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const k=b.dataset.k,i=eT.indexOf(k);i<0?eT.push(k):eT.splice(i,1);eChips()});
+$("ed").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const k=b.dataset.k,i=eD.indexOf(k);i<0?eD.push(k):eD.splice(i,1);eChips()});
 $("ea").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const k=b.dataset.k,i=eA.indexOf(k);i<0?eA.push(k):eA.splice(i,1);eChips()});
 $("abody").addEventListener("click",e=>{const b=e.target.closest("button[data-id]");if(!b||!canEdit)return;openEd(MENUS.find(m=>m.id===b.dataset.id))});
 $("anew").addEventListener("click",()=>canEdit&&openEd(null));
@@ -369,20 +381,20 @@ $("ef").addEventListener("submit",async e=>{e.preventDefault();
   if(!eC.length)return $("eerr").textContent="종류를 하나 이상 골라 주세요.";
   if(MENUS.some(m=>m.n===n&&(!editing||m.id!==editing.id)))return $("eerr").textContent="같은 이름의 메뉴가 이미 있어요.";
   const id=editing?editing.id:"u"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  const data={n,c:CATS.filter(c=>eC.includes(c)),t:Object.keys(MOODS).filter(k=>eT.includes(k)),a:Object.keys(ALG).filter(k=>eA.includes(k))};
+  const data={n,c:CATS.filter(c=>eC.includes(c)),t:Object.keys(MOODS).filter(k=>eT.includes(k)),a:Object.keys(ALG).filter(k=>eA.includes(k)),d:Object.keys(DIS).filter(k=>eD.includes(k))};
   $("esave").disabled=true;
   try{await api("POST",{id,...data});closeEd();toast(editing?`'${n}' 메뉴를 고쳤어요`:`'${n}' 메뉴를 추가했어요`)}
   catch(err){$("eerr").textContent=err.message||"저장하지 못했어요. 다시 시도해 주세요.";$("esave").disabled=false}
 });
 $("edel").addEventListener("click",async()=>{if(!editing)return;const m=editing;
-  try{await api("DELETE",{id:m.id});closeEd();lastDel={id:m.id,data:{n:m.n,c:m.c,t:m.t,a:m.a}};toast(`'${m.n}' 메뉴를 지웠어요`,true)}
+  try{await api("DELETE",{id:m.id});closeEd();lastDel={id:m.id,data:{n:m.n,c:m.c,t:m.t,a:m.a,d:m.d}};toast(`'${m.n}' 메뉴를 지웠어요`,true)}
   catch(err){$("eerr").textContent="지우지 못했어요. 다시 시도해 주세요."}
 });
 $("tundo").addEventListener("click",async()=>{if(!lastDel)return;const d=lastDel;lastDel=null;$("toast").hidden=true;
   try{await api("POST",{id:d.id,...d.data});toast(`'${d.data.n}' 메뉴를 되살렸어요`)}catch(err){toast("되돌리지 못했어요")}});
 function clean(id,d){
   if(!d||typeof d.n!=="string"||!d.n.trim())return null;
-  return {id,n:d.n.trim().slice(0,30),c:Array.isArray(d.c)?CATS.filter(c=>d.c.includes(c)):[],t:Array.isArray(d.t)?Object.keys(MOODS).filter(k=>d.t.includes(k)):[],a:Array.isArray(d.a)?Object.keys(ALG).filter(k=>d.a.includes(k)):[]};
+  return {id,n:d.n.trim().slice(0,30),c:Array.isArray(d.c)?CATS.filter(c=>d.c.includes(c)):[],t:Array.isArray(d.t)?Object.keys(MOODS).filter(k=>d.t.includes(k)):[],a:Array.isArray(d.a)?Object.keys(ALG).filter(k=>d.a.includes(k)):[],d:Array.isArray(d.d)?Object.keys(DIS).filter(k=>d.d.includes(k)):[]};
 }
 function setMenus(list){MENUS=(Array.isArray(list)?list:[]).map(d=>clean(String(d.id||""),d)).filter(m=>m&&m.id);loaded=true;
   if(!spinning)refresh();if(!$("admin").hidden)renderAdmin();else statusText()}
