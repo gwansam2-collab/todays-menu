@@ -351,7 +351,7 @@ renderAdd();
 $("addc").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const k=b.dataset.k,i=addSel.indexOf(k);if(i<0)addSel.push(k);else if(addSel.length>1)addSel.splice(i,1);renderAdd()});
 $("addf").addEventListener("submit",e=>{e.preventDefault();const n=$("addn").value.trim();if(!n)return;
   if(!st.mine.some(m=>m.n===n)&&!MENUS.some(b=>b.n===n))st.mine.push({n,c:addSel.slice()});
-  $("addn").value="";save();renderMine();refresh()});
+  $("addn").value="";save();renderMine();refresh();needFont([n]).then(()=>{if(!spinning)draw()})});
 $("mine").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b)return;st.mine.splice(+b.dataset.i,1);save();renderMine();refresh()});
 renderFilters();renderHist();renderMine();show(null);refresh();
 /* ---------- 메뉴 관리 ---------- */
@@ -454,6 +454,7 @@ $("share").addEventListener("click",async()=>{if(!current)return;
   catch(e){toast("복사하지 못했어요. 주소: "+url)}
 });
 function setMenus(list){MENUS=(Array.isArray(list)?list:[]).map(d=>clean(String(d.id||""),d)).filter(m=>m&&m.id);loaded=true;
+  needFont(all().map(m=>m.n)).then(()=>{if(!spinning)draw()});
   if(!spinning)refresh();if(!$("admin").hidden)renderAdmin();else statusText();openShared()}
 async function api(method,body){
   const r=await fetch("/api/menus",{method,headers:{"content-type":"application/json","x-admin-password":PW},body:JSON.stringify(body)});
@@ -479,7 +480,15 @@ $("aout").addEventListener("click",()=>{PW="";canEdit=false;try{sessionStorage.r
 })();
 route();
 
-document.fonts&&document.fonts.ready.then(draw);
+/* 한글 웹폰트는 글자 묶음별로 나눠 내려받는다. 돌림판(canvas)은 늦게 온 글자를 다시 그리지 않으므로
+   메뉴 이름에 쓰인 글자를 모두 미리 불러오고, 새 글자 묶음이 도착할 때마다 다시 그린다. */
+function needFont(names){
+  if(!document.fonts||!document.fonts.load)return Promise.resolve();
+  const t=[...new Set(names.join("")+"조건에맞는메뉴가없어요불러오는중…")].join("");
+  return document.fonts.load("46px 'Black Han Sans'",t).catch(()=>{});
+}
+if(document.fonts){document.fonts.ready.then(()=>{if(!spinning)draw()});
+  document.fonts.addEventListener&&document.fonts.addEventListener("loadingdone",()=>{if(!spinning)draw()})}
 }
 </script>
 </body>
