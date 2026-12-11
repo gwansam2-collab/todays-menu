@@ -121,6 +121,25 @@ dialog::backdrop{background:rgba(27,21,18,.55)}
 .login label{display:block;font-weight:700;margin-bottom:6px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:10px;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 32px)}
 .toast[hidden]{display:none}
+.foot{max-width:1240px;margin:0 auto;padding:8px max(5vw,16px) 40px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+.linkbtn{min-height:36px;border:0;padding:0;background:none;text-decoration:underline;text-underline-offset:3px;font-size:14px;color:inherit}
+.linkbtn:hover{background:none}
+.ticket .linkbtn{color:#1b1512;margin-top:10px}
+.field textarea{width:100%;font:inherit;font-size:16px;min-height:140px;padding:10px 12px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);resize:vertical}
+.field .cnt{display:block;text-align:right;color:var(--mute);font-size:13px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#qtypes .chip[aria-checked=true]{background:var(--red);border-color:var(--red);color:#fff}
+.inbox{margin-top:36px;border-top:2px solid var(--ink);padding-top:16px}
+.inbox h2{font-size:clamp(26px,4vw,34px)}
+.inbox h2 b{font:inherit;color:var(--red);margin-left:6px}
+.qlist{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.qlist li{border:2px solid var(--line);border-radius:10px;padding:12px 14px}
+.qlist li.new{border-color:var(--red)}
+.qhead{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;color:var(--mute);font-size:14px}
+.qtext{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+.qacts{display:flex;gap:8px;flex-wrap:wrap}
+.qacts button{min-height:36px;border-width:1px}
+.qacts .del{border-color:var(--red);color:var(--red)}
 .toast button{min-height:36px;border-color:var(--bg);background:transparent;color:var(--bg)}
 @media(max-width:600px){.atools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.atools #asort{grid-column:1/-1}.atools input{grid-column:1/-1}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td.ed{text-align:left}}
 @media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}.wheelbox{max-width:440px}}
@@ -144,6 +163,7 @@ dialog::backdrop{background:rgba(27,21,18,.55)}
       <div class="name disp" id="pick">?</div>
       <div id="why"></div>
       <div class="meta" id="tags"></div>
+      <button class="linkbtn" id="report" hidden>이 메뉴 정보가 틀렸어요</button>
       <div class="acts">
         <button class="go" id="eat">이걸로 먹을게요</button>
         <button id="again">다시 돌리기</button>
@@ -226,6 +246,7 @@ dialog::backdrop{background:rgba(27,21,18,.55)}
     </div>
   </section>
 </main>
+<footer class="foot" id="foot"><span>메뉴 추가 요청, 틀린 정보, 오류 모두 환영해요.</span><button class="linkbtn" id="qopen">문의·제안하기</button></footer>
 <section class="admin" id="admin" hidden>
   <div class="ahead">
     <div><h2>메뉴 관리</h2><p class="status" id="astatus">메뉴를 불러오는 중이에요…</p></div>
@@ -247,7 +268,24 @@ dialog::backdrop{background:rgba(27,21,18,.55)}
   <p class="acount" id="acount"></p>
   <div class="scroll"><table class="stack"><thead><tr><th>메뉴</th><th>종류</th><th>특징</th><th>알레르기·싫은 재료</th><th></th></tr></thead><tbody id="abody"></tbody></table></div>
   <button class="more" id="amore" hidden>더 보기</button>
+  <div class="inbox" id="inbox" hidden>
+    <div class="ahead"><h2>문의함<b id="qunread"></b></h2><div class="qacts"><button id="qallread">모두 읽음</button><button id="qreload">새로고침</button></div></div>
+    <ul class="qlist" id="qlist"></ul>
+  </div>
 </section>
+<dialog id="qdlg" aria-labelledby="qdt">
+  <form class="dl" id="qf">
+    <h3 id="qdt">문의·제안하기</h3>
+    <div class="field"><span class="lb" id="qtl">어떤 내용인가요?</span><div class="chips" id="qtypes" role="radiogroup" aria-labelledby="qtl"></div></div>
+    <div class="field" id="qmenuf" hidden><label for="qmenu">메뉴</label><input id="qmenu" maxlength="30" autocomplete="off"></div>
+    <div class="field"><label for="qtext">내용</label><textarea id="qtext" maxlength="1000" required></textarea><span class="cnt" id="qcnt">0 / 1000</span></div>
+    <div class="field"><label for="qcontact">답장받을 연락처 (선택)</label><input id="qcontact" maxlength="100" autocomplete="off" placeholder="이메일이나 카톡 아이디"></div>
+    <div class="hp" aria-hidden="true"><label for="qweb">비워 두세요</label><input id="qweb" tabindex="-1" autocomplete="off"></div>
+    <p class="note" style="margin-top:0">연락처는 답장이 필요할 때만 적어 주세요. 답장에만 쓰고, 문의를 지우면 함께 지워져요. 문의는 최근 500개까지만 보관해요.</p>
+    <p class="err" id="qerr" role="alert"></p>
+    <div class="dacts"><button type="button" id="qcancel" style="margin-left:auto">취소</button><button type="submit" class="go" id="qsend">보내기</button></div>
+  </form>
+</dialog>
 <dialog id="dlg" aria-labelledby="dlt">
   <form class="dl" id="ef">
     <h3 id="dlt">메뉴 편집</h3>
@@ -331,7 +369,7 @@ function show(m,lead){
   current=m;$("pick").textContent=m?m.n:"?";
   $("lead").textContent=lead||(m?"오늘의 메뉴는":"오늘 점심은 이거다");
   $("tags").innerHTML=m?m.c.concat(m.t.map(x=>MOODS[x]).filter(Boolean)).concat(m.mine?["내 메뉴"]:[]).concat(m.k&&m.k!=="meal"?[KIND[m.k]]:[]).map(x=>`<span class="tag">${esc(x)}</span>`).join("")+(pairs(m).length?`<span class="pair">짝꿍 추천: <b>${esc(pairs(m).join(" 또는 "))}</b> 곁들이면 완벽해요</span>`:"")+(m.d.length?`<span class="warn">들어갈 수 있는 것: ${esc(m.d.map(x=>DIS[x]).join(", "))}</span>`:"")+(m.a.length?`<span class="warn">주재료 알레르기: ${esc(m.a.map(x=>ALG[x]).join(", "))}</span>`:"")+(m.s.length?`<span class="warn soft">양념에 들었거나 가게에 따라 들어갈 수 있음: ${esc(m.s.map(x=>ALG[x]).join(", "))}</span>`:""):"";
-  $("eat").disabled=!m;$("share").disabled=!m;
+  $("eat").disabled=!m;$("share").disabled=!m;$("report").hidden=!m||!!m.mine;
 }
 function spin(){
   if(spinning)return;
@@ -437,6 +475,9 @@ function renderAdmin(){
   $("abody").innerHTML=shown.length?shown.map(m=>`<tr><td class="nm" data-l="메뉴">${esc(m.n)}${m.k&&m.k!=="meal"?` <span class="tag lt">${esc(KIND[m.k])}</span>`:""}${m.p&&m.p.length?`<br><small>짝꿍: ${esc(m.p.join(", "))}</small>`:""}</td><td data-l="종류">${m.c.map(c=>`<span class="tag">${esc(c)}</span>`).join("")}</td><td data-l="특징">${m.t.map(t=>`<span class="tag lt">${esc(MOODS[t]||t)}</span>`).join("")}</td><td data-l="알레르기·싫은 재료" class="al">${m.a.length?`<span class="mainal">${esc(m.a.map(x=>ALG[x]).join(", "))}</span>`:""}${m.s.length?`<br>양념: ${esc(m.s.map(x=>ALG[x]).join(", "))}`:""}${m.d.length?`<br><b>${esc(m.d.map(x=>DIS[x]).join(", "))}</b>`:""}</td><td class="ed"><button data-id="${esc(m.id)}" ${canEdit?"":"disabled"}>편집</button></td></tr>`).join(""):`<tr><td colspan="5" class="empty">조건에 맞는 메뉴가 없어요.</td></tr>`;
   $("amore").hidden=l.length<=shown.length;
   $("anew").disabled=!canEdit;$("aout").hidden=!canEdit;$("alogin").hidden=canEdit||src!=="api";statusText();
+  if(canEdit&&!inqLoaded&&typeof loadInq==="function"){inqLoaded=true;loadInq()}
+  if(!canEdit){INQ=[];inqLoaded=false}
+  if(typeof renderInq==="function")renderInq();
 }
 $("aq").addEventListener("input",()=>{aLimit=PAGE;renderAdmin()});
 $("atag").addEventListener("change",()=>{aLimit=PAGE;renderAdmin()});
@@ -556,6 +597,50 @@ $("fshare").addEventListener("click",async()=>{if(st.free.length<2)return;
   $("flead").textContent="친구가 보낸 돌림판이에요";
 })();
 needFont(st.free).then(()=>{if(!fspinning)drawFree()});
+// 문의
+const QTYPES={menu:"메뉴 추가 요청",info:"정보가 틀렸어요",bug:"오류 신고",etc:"기타"};
+let qType="etc",INQ=[],inqLoaded=false;
+function qChips(){$("qtypes").innerHTML=Object.entries(QTYPES).map(([k,v])=>`<button type="button" class="chip" role="radio" data-k="${k}" aria-checked="${qType===k}">${esc(v)}</button>`).join("");$("qmenuf").hidden=qType!=="info"}
+function openQ(type,menu){qType=type||"etc";qChips();$("qmenu").value=menu||"";$("qerr").textContent="";$("qsend").disabled=false;
+  if(menu)$("qtext").placeholder=`예: ${menu}에 버섯이 들어가요`;else $("qtext").placeholder="자유롭게 적어 주세요";
+  $("qcnt").textContent=`${$("qtext").value.length} / 1000`;
+  const d=$("qdlg");if(d.showModal)d.showModal();else d.setAttribute("open","");$("qtext").focus()}
+const closeQ=()=>{const d=$("qdlg");if(d.close)d.close();else d.removeAttribute("open")};
+$("qopen").addEventListener("click",()=>openQ("etc"));
+$("report").addEventListener("click",()=>current&&openQ("info",current.n));
+$("qcancel").addEventListener("click",closeQ);
+$("qtypes").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;qType=b.dataset.k;qChips()});
+$("qtext").addEventListener("input",()=>{$("qcnt").textContent=`${$("qtext").value.length} / 1000`});
+$("qf").addEventListener("submit",async e=>{e.preventDefault();
+  const text=$("qtext").value.trim();if(!text){$("qerr").textContent="내용을 적어 주세요.";return}
+  $("qsend").disabled=true;$("qerr").textContent="";
+  try{const r=await fetch("/api/inquiry",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({type:qType,text,contact:$("qcontact").value.trim(),menu:qType==="info"?$("qmenu").value.trim():"",website:$("qweb").value})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error||"보내지 못했어요. 잠시 뒤 다시 시도해 주세요.");
+    $("qtext").value="";$("qcontact").value="";closeQ();toast("보내 주셔서 고마워요! 꼼꼼히 읽어 볼게요")}
+  catch(err){$("qerr").textContent=err.message||"보내지 못했어요. 잠시 뒤 다시 시도해 주세요.";$("qsend").disabled=false}
+});
+async function inqApi(method,body){
+  const r=await fetch("/api/inquiry",{method,headers:{"content-type":"application/json","x-admin-password":PW},body:body?JSON.stringify(body):undefined});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||"문의함을 불러오지 못했어요.");
+  INQ=Array.isArray(j.items)?j.items:[];inqLoaded=true;renderInq();
+}
+function qDate(t){const d=new Date(t);return `${d.getMonth()+1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`}
+function renderInq(){
+  $("inbox").hidden=!canEdit;
+  const un=INQ.filter(q=>!q.read).length;
+  $("qunread").textContent=un?`${un}`:"";
+  $("tadmin").textContent=canEdit&&un?`메뉴 관리 · 문의 ${un}`:"메뉴 관리";
+  $("qallread").disabled=!un;
+  $("qlist").innerHTML=!inqLoaded?`<li class="empty">불러오는 중…</li>`:INQ.length?INQ.map(q=>`<li class="${q.read?"":"new"}"><div class="qhead"><span class="tag">${esc(QTYPES[q.type]||"기타")}</span>${q.menu?`<b>${esc(q.menu)}</b>`:""}<time>${qDate(q.t)}</time>${q.read?"":"<span>새 문의</span>"}</div><p class="qtext">${esc(q.text)}</p>${q.contact?`<p class="qhead">연락처: ${esc(q.contact)}</p>`:""}<div class="qacts"><button data-q="${esc(q.id)}" data-a="read">${q.read?"안 읽음으로":"읽음"}</button><button class="del" data-q="${esc(q.id)}" data-a="del">삭제</button></div></li>`).join(""):`<li class="empty">아직 받은 문의가 없어요.</li>`;
+}
+function loadInq(){inqApi("GET").catch(err=>{inqLoaded=true;INQ=[];renderInq();$("qlist").innerHTML=`<li class="empty">${esc(err.message)}</li>`})}
+$("qreload").addEventListener("click",loadInq);
+$("qallread").addEventListener("click",()=>inqApi("POST",{action:"read",ids:INQ.filter(q=>!q.read).map(q=>q.id)}).catch(err=>toast(err.message)));
+$("qlist").addEventListener("click",e=>{const b=e.target.closest("button[data-q]");if(!b)return;const q=INQ.find(x=>x.id===b.dataset.q);if(!q)return;
+  if(b.dataset.a==="read")inqApi("POST",{action:"read",id:q.id,read:!q.read}).catch(err=>toast(err.message));
+  else inqApi("DELETE",{id:q.id}).then(()=>toast("문의를 지웠어요")).catch(err=>toast(err.message))});
 let sharedDone=false;
 function openShared(){
   if(sharedDone)return;sharedDone=true;
