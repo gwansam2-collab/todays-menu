@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>오늘의 메뉴는</title>
-<meta name="description" content="뭐 먹을지 고민될 때 돌림판을 돌려 보세요. 280여 가지 메뉴, 알레르기와 싫어하는 재료 거르기까지.">
+<meta name="description" content="뭐 먹을지 고민될 때 돌림판을 돌려 보세요. 290여 가지 메뉴, 알레르기와 싫어하는 재료 거르기까지.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="오늘의 메뉴는?">
-<meta property="og:description" content="뭐 먹을지 고민될 때 돌림판을 돌려 보세요. 280여 가지 메뉴 중에서 골라 드려요.">
+<meta property="og:description" content="뭐 먹을지 고민될 때 돌림판을 돌려 보세요. 290여 가지 메뉴 중에서 골라 드려요.">
 <meta property="og:image" content="https://todays-menu-eight.vercel.app/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="claude:search" content="점심이나 저녁 메뉴를 골라 주는 룰렛 앱입니다. 한식, 중식, 일식, 양식, 분식, 아시안, 고기, 해산물, 해장, 야식, 건강식, 디저트 등 610여 가지 메뉴에서 종류와 국물, 매운맛, 달달함 같은 취향을 고르고 돌림판을 돌리면 오늘 먹을 메뉴가 나옵니다. 내 메뉴를 추가하고 최근 먹은 메뉴를 빼 둘 수 있고, 한 메뉴가 여러 종류에 함께 속하고, 알레르기 재료나 고수처럼 싫어하는 재료를 골라 해당 메뉴를 뺄 수 있습니다. 관리자는 메뉴 관리 화면에서 전체 메뉴를 검색하고 이름, 종류, 특징을 고치거나 추가, 삭제할 수 있습니다. 메뉴 추천, 점심 룰렛, 뭐 먹지 고민 해결기.">
+<meta name="claude:search" content="점심이나 저녁 메뉴를 골라 주는 룰렛 앱입니다. 한식, 중식, 일식, 양식, 분식, 아시안, 고기, 해산물, 해장, 야식, 건강식, 디저트 등 290여 가지 메뉴에서 종류와 국물, 매운맛, 달달함 같은 취향을 고르고 돌림판을 돌리면 오늘 먹을 메뉴가 나옵니다. 내 메뉴를 추가하고 최근 먹은 메뉴를 빼 둘 수 있고, 한 메뉴가 여러 종류에 함께 속하고, 알레르기 재료나 고수처럼 싫어하는 재료를 골라 해당 메뉴를 뺄 수 있습니다. 관리자는 메뉴 관리 화면에서 전체 메뉴를 검색하고 이름, 종류, 특징을 고치거나 추가, 삭제할 수 있습니다. 메뉴 추천, 점심 룰렛, 뭐 먹지 고민 해결기.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
@@ -50,6 +50,7 @@ main{max-width:1240px;margin:auto;padding:clamp(20px,3vw,40px) max(5vw,16px);dis
 .ticket .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .warn{display:block;width:100%;margin-top:6px;font-size:14px}
 .warn.soft{margin-top:2px;opacity:.8}
+.warn.caution{margin-top:8px;font-weight:700}
 .pair{display:block;width:100%;margin-top:8px;font-size:15px}
 .pair b{font-weight:700}
 .strict{margin-top:10px}
@@ -147,7 +148,7 @@ dialog::backdrop{background:rgba(27,21,18,.55)}
 </style>
 </head>
 <body>
-<header class="sign"><div class="in"><h1>오늘의 메뉴는?</h1><nav class="tabs" aria-label="화면"><a href="#" id="tplay">돌림판</a><a href="#free" id="tfree">빈 돌림판</a><a href="#admin" id="tadmin">메뉴 관리</a></nav></div></header>
+<header class="sign"><div class="in"><h1>오늘의 메뉴는?</h1><nav class="tabs" aria-label="화면"><a href="#" id="tplay">돌림판</a><a href="#free" id="tfree">빈 돌림판</a><a href="#admin" id="tadmin" hidden>메뉴 관리</a></nav></div></header>
 <main id="play">
   <section>
     <div class="wheelbox">
@@ -351,8 +352,8 @@ function drawWheel(cx,items,angle,msg){
     const mid=s+a/2,flip=Math.cos(mid)<0;
     cx.save();cx.translate(c,c);cx.rotate(flip?mid+Math.PI:mid);cx.fillStyle=TXT[col];cx.textAlign=flip?"left":"right";cx.textBaseline="middle";
     const fs=Math.max(22,Math.min(46,a*R*0.55));cx.font=fs+"px 'Black Han Sans',sans-serif";
-    let t=items[i].n;while(cx.measureText(t).width>R*0.62&&t.length>2)t=t.slice(0,-1);
-    if(t!==items[i].n)t+="…";cx.fillText(t,flip?-(R-28):R-28,2);cx.restore();
+    let t=items[i].n;while(cx.measureText(t).width>R*0.56&&t.length>2)t=t.slice(0,-1);
+    if(t!==items[i].n)t+="…";cx.fillText(t,flip?-(R-70):R-70,2);cx.restore();
   }
   cx.beginPath();cx.arc(c,c,R,0,7);cx.lineWidth=14;cx.strokeStyle="#1b1512";cx.stroke();
   for(let i=0;i<n;i++){const s=angle+i*a-Math.PI/2;cx.beginPath();cx.arc(c+Math.cos(s)*(R-2),c+Math.sin(s)*(R-2),7,0,7);cx.fillStyle="#ffc21a";cx.fill()}
@@ -368,7 +369,7 @@ function refresh(){
 function show(m,lead){
   current=m;$("pick").textContent=m?m.n:"?";
   $("lead").textContent=lead||(m?"오늘의 메뉴는":"오늘 점심은 이거다");
-  $("tags").innerHTML=m?m.c.concat(m.t.map(x=>MOODS[x]).filter(Boolean)).concat(m.mine?["내 메뉴"]:[]).concat(m.k&&m.k!=="meal"?[KIND[m.k]]:[]).map(x=>`<span class="tag">${esc(x)}</span>`).join("")+(pairs(m).length?`<span class="pair">짝꿍 추천: <b>${esc(pairs(m).join(" 또는 "))}</b> 곁들이면 완벽해요</span>`:"")+(m.d.length?`<span class="warn">들어갈 수 있는 것: ${esc(m.d.map(x=>DIS[x]).join(", "))}</span>`:"")+(m.a.length?`<span class="warn">주재료 알레르기: ${esc(m.a.map(x=>ALG[x]).join(", "))}</span>`:"")+(m.s.length?`<span class="warn soft">양념에 들었거나 가게에 따라 들어갈 수 있음: ${esc(m.s.map(x=>ALG[x]).join(", "))}</span>`:""):"";
+  $("tags").innerHTML=m?m.c.concat(m.t.map(x=>MOODS[x]).filter(Boolean)).concat(m.mine?["내 메뉴"]:[]).concat(m.k&&m.k!=="meal"?[KIND[m.k]]:[]).map(x=>`<span class="tag">${esc(x)}</span>`).join("")+(pairs(m).length?`<span class="pair">짝꿍 추천: <b>${esc(pairs(m).join(" 또는 "))}</b> 곁들이면 완벽해요</span>`:"")+(m.d.length?`<span class="warn">들어갈 수 있는 것: ${esc(m.d.map(x=>DIS[x]).join(", "))}</span>`:"")+(m.a.length?`<span class="warn">주재료 알레르기: ${esc(m.a.map(x=>ALG[x]).join(", "))}</span>`:"")+(m.s.length?`<span class="warn soft">양념에 들었거나 가게에 따라 들어갈 수 있음: ${esc(m.s.map(x=>ALG[x]).join(", "))}</span>`:"")+(!m.mine&&(m.a.length||m.s.length||m.d.length)?`<span class="warn caution">메뉴 이름으로 추정한 정보예요. 알레르기가 있다면 주문 전에 식당에 꼭 확인하세요.</span>`:""):"";
   $("eat").disabled=!m;$("share").disabled=!m;$("report").hidden=!m||!!m.mine;
 }
 function spin(){
@@ -450,8 +451,11 @@ let canEdit=false,src="loading",PW="",aCats=[],aLimit=150,editing=null,eC=[],eT=
 const PAGE=150;
 $("aalg").innerHTML+=Object.entries(ALG).map(([k,v])=>`<option value="${k}">${esc(v)} 포함</option>`).join("")+Object.entries(DIS).map(([k,v])=>`<option value="${k}">${esc(v)} 들어감</option>`).join("");
 $("atag").innerHTML+=Object.entries(MOODS).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("");
+// 메뉴 관리 탭은 관리자로 로그인했거나 #admin 주소로 들어왔을 때만 보인다
+function adminTab(){$("tadmin").hidden=!canEdit&&location.hash!=="#admin"}
 function route(){const v=location.hash==="#admin"?"admin":location.hash==="#free"?"free":"play";
   for(const k of ["admin","free","play"]){$(k).hidden=v!==k;$("t"+k).setAttribute("aria-current",v===k?"page":"false")}
+  adminTab();
   if(v==="admin")renderAdmin();else if(v==="free")renderFree();else draw()}
 window.addEventListener("hashchange",route);
 function setStatus(t,warn){const e=$("astatus");e.textContent=t;e.className="status"+(warn?" warn":"")}
@@ -478,6 +482,7 @@ function renderAdmin(){
   if(canEdit&&!inqLoaded&&typeof loadInq==="function"){inqLoaded=true;loadInq()}
   if(!canEdit){INQ=[];inqLoaded=false}
   if(typeof renderInq==="function")renderInq();
+  adminTab();
 }
 $("aq").addEventListener("input",()=>{aLimit=PAGE;renderAdmin()});
 $("atag").addEventListener("change",()=>{aLimit=PAGE;renderAdmin()});
