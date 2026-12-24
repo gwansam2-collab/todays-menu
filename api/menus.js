@@ -4,7 +4,12 @@ module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   try {
     if (!db()) return res.status(503).json({ error: "저장소가 연결되지 않았어요." });
-    if (req.method === "GET") return res.status(200).json(await list());
+    if (req.method === "GET") {
+      // 일반 방문자는 Vercel CDN이 1분 동안 같은 응답을 나눠 쓴다 (그 뒤 5분까지는 옛 응답을 주면서 뒤에서 새로 받음).
+      // 관리자 화면은 ?fresh= 를 붙여 항상 저장소에서 바로 읽는다.
+      if (!req.query || !req.query.fresh) res.setHeader("Cache-Control", "public, max-age=0, s-maxage=60, stale-while-revalidate=300");
+      return res.status(200).json(await list());
+    }
     const a = await adminCheck(req);
     if (!a.ok) return res.status(a.status).json({ error: a.error });
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};

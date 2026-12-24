@@ -769,7 +769,7 @@ $("alogin").addEventListener("submit",async e=>{e.preventDefault();const pw=$("a
   if(ok===true){$("apw").value="";renderAdmin();toast("관리자로 로그인했어요")}else $("aerr").textContent=ok});
 $("aout").addEventListener("click",()=>{PW="";canEdit=false;try{sessionStorage.removeItem("tm-pw")}catch(e){}renderAdmin()});
 (async()=>{
-  try{const r=await fetch("/api/menus",{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();src="api";setMenus(j.menus)}
+  try{const r=await fetch(ADMIN?"/api/menus?fresh="+Date.now():"/api/menus",{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();src="api";setMenus(j.menus)}
   catch(e){try{const r=await fetch("menus.json");src="file";setMenus(await r.json())}catch(e2){src="file";setMenus([])}}
   let pw="";try{pw=sessionStorage.getItem("tm-pw")||""}catch(e){}
   if(pw&&src==="api"){const ok=await login(pw).catch(()=>false);if(ok===true){if(!$("admin").hidden)renderAdmin()}else{try{sessionStorage.removeItem("tm-pw")}catch(e){}}}
