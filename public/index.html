@@ -123,7 +123,7 @@ body.adm .dl h3{font-size:20px}
 body.adm .field{margin-bottom:10px}
 .status{margin:6px 0 0;color:var(--mute)}
 .status.warn{color:var(--red)}
-.atools{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;gap:8px;margin:18px 0 10px}
+.atools{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto auto;gap:8px;margin:18px 0 10px}
 .atools input,.atools select,.field input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 button.go{background:var(--ink);color:var(--bg)}
 button:disabled{opacity:.45;cursor:not-allowed}
@@ -296,7 +296,7 @@ dialog::backdrop{background:rgba(27,21,18,.55)}
 </main>
 <footer class="foot" id="foot"><span>메뉴 추가 요청, 틀린 정보, 오류 모두 환영해요.</span><span class="fr"><button class="linkbtn" id="qopen">문의·제안하기</button><a class="alink" href="/privacy.html">개인정보 처리방침</a><a class="alink" href="/admin">관리자</a></span></footer>
 <section class="admin" id="admin" hidden>
-  <div class="abar"><b>오늘의 메뉴는 · 관리자</b><a href="/">사이트로 가기 →</a></div>
+  <div class="abar"><b>오늘의 메뉴는 · 관리자<span id="awho"></span></b><a href="/">사이트로 가기 →</a></div>
   <div class="ahead">
     <div><h2>메뉴 관리</h2><p class="status" id="astatus">메뉴를 불러오는 중이에요…</p></div>
     <div class="acts" style="margin:0"><button id="aexport">JSON 내려받기</button><button id="aout" hidden>로그아웃</button><button class="go" id="anew" disabled>새 메뉴 추가</button></div>
@@ -308,6 +308,7 @@ dialog::backdrop{background:rgba(27,21,18,.55)}
   </form>
   <div class="atools">
     <input id="aq" type="search" placeholder="메뉴 이름으로 찾기" aria-label="메뉴 검색">
+    <select id="aver" aria-label="정보 확인 여부로 거르기"><option value="">확인 여부</option><option value="no">확인 안 됨</option><option value="yes">확인됨</option></select>
     <select id="akind" aria-label="식사·곁들이·간식으로 거르기"><option value="">식사·곁들이·간식</option><option value="meal">식사</option><option value="side">곁들이·안주</option><option value="snack">간식·디저트</option></select>
     <select id="atag" aria-label="특징으로 거르기"><option value="">모든 특징</option></select>
     <select id="aalg" aria-label="알레르기 재료로 거르기"><option value="">재료 전체</option></select>
@@ -326,6 +327,16 @@ dialog::backdrop{background:rgba(27,21,18,.55)}
     <p class="status">메뉴를 추가·수정·삭제할 때마다 최근 300개까지 남아요. '되돌리기'를 누르면 그 변경 전 상태로 돌아가요.</p>
     <ul class="qlist" id="llist"></ul>
     <button class="more" id="lmore" hidden>더 보기</button>
+  </div>
+  <div class="inbox" id="bkbox" hidden>
+    <div class="ahead"><h2>백업</h2><div class="qacts"><button id="bknow">지금 백업</button><button id="bkimport">JSON 파일로 바꾸기</button><input type="file" id="bkfile" accept="application/json,.json" hidden></div></div>
+    <p class="status">매일 새벽 3시에 자동으로 백업하고, 전체 복원이나 파일로 바꾸기 직전에도 백업해 둬요. 최근 20개까지 남아요.</p>
+    <ul class="qlist" id="bklist"></ul>
+  </div>
+  <div class="inbox" id="errbox" hidden>
+    <div class="ahead"><h2>최근 오류<b id="errcnt"></b></h2><div class="qacts"><button id="errreload">새로고침</button><button id="errclear">비우기</button></div></div>
+    <p class="status">방문자 화면에서 난 오류를 최근 50개까지 모아요. 같은 오류가 많이 쌓이면 고쳐야 한다는 신호예요.</p>
+    <ul class="qlist" id="errlist"></ul>
   </div>
 </section>
 <dialog id="qdlg" aria-labelledby="qdt">
@@ -347,6 +358,7 @@ dialog::backdrop{background:rgba(27,21,18,.55)}
     <div class="field"><label for="en">메뉴 이름</label><input id="en" maxlength="30" autocomplete="off"></div>
     <div class="field"><span class="lb">종류 (여러 개 가능)</span><div class="chips" id="ec"></div></div>
     <div class="field"><span class="lb">어떤 메뉴인가요?</span><div class="chips" id="ek"></div></div>
+    <div class="field"><span class="lb">정보 확인</span><div class="chips"><button type="button" class="chip" id="ev" aria-pressed="false">알레르기·재료 정보를 직접 확인했어요</button></div></div>
     <div class="field"><label for="ep">짝꿍 추천 (쉼표로 구분, 식사 메뉴만)</label><input id="ep" maxlength="100" autocomplete="off" placeholder="예: 군만두, 탕수육"></div>
     <div class="field"><span class="lb">특징</span><div class="chips" id="et"></div></div>
     <div class="field"><span class="lb">주재료 알레르기</span><div class="chips" id="ea"></div></div>

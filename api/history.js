@@ -10,7 +10,7 @@ module.exports = async (req, res) => {
     if (req.method === "POST") {
       const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
       if (typeof body.h !== "string") return res.status(400).json({ error: "되돌릴 기록을 골라 주세요." });
-      const r = await restore(body.h);
+      const r = await restore(body.h, a.user);
       if (r.error) return res.status(400).json(r);
       return res.status(200).json({ items: await history(), ...(await list()) });
     }

@@ -3,13 +3,14 @@ const { db, adminCheck } = require("../lib/store");
 
 const KEY = "inquiries";
 const MAX = 500;
+const DAY_ALL = 100; // 모든 사람 합쳐 하루에 받는 문의 수
 const TYPES = ["menu", "info", "bug", "etc"];
 const parse = (v) => (typeof v === "string" ? JSON.parse(v) : v);
 const clip = (v, n) => (typeof v === "string" ? v.replace(/\r\n?/g, "\n").trim().slice(0, n) : "");
 
 // IP는 저장하지 않고, 하루 단위로 바뀌는 해시로만 보내기 횟수를 센다
 function who(req) {
-  const ip = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "").split(",")[0].trim();
+  const ip = String(req.headers["x-real-ip"] || req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "").split(",")[0].trim();
   const day = new Date().toISOString().slice(0, 10);
   const salt = process.env.ADMIN_PASSWORD || "todays-menu";
   return { id: crypto.createHash("sha256").update(salt + "|" + day + "|" + ip).digest("hex").slice(0, 32), day };
@@ -38,6 +39,16 @@ module.exports = async (req, res) => {
       const n = await r.incr(`inq:day:${w.id}`);
       if (n === 1) await r.expire(`inq:day:${w.id}`, 86400);
       if (n > 10) return res.status(429).json({ error: "오늘은 더 보낼 수 없어요. 내일 다시 보내 주세요." });
+      const total = await r.incr(`inq:all:${w.day}`);
+      if (total === 1) await r.expire(`inq:all:${w.day}`, 86400 * 2);
+      if (total > DAY_ALL) return res.status(429).json({ error: "오늘 문의가 너무 많이 들어와서 잠시 쉬고 있어요. 내일 다시 보내 주세요." });
+      // 문의함이 가득 차면 읽은 문의부터 지우고, 안 읽은 문의만 가득하면 새 문의를 받지 않는다 (진짜 문의가 밀려나지 않게)
+      const cur = await all(r);
+      if (cur.length >= MAX) {
+        const read = cur.filter((x) => x.read).slice(-(cur.length - MAX + 1));
+        if (!read.length) return res.status(503).json({ error: "문의함이 가득 찼어요. 운영자가 확인한 뒤에 다시 보내 주세요." });
+        await r.hdel(KEY, ...read.map((x) => x.id));
+      }
       const item = {
         t: Date.now(),
         type: TYPES.includes(body.type) ? body.type : "etc",
@@ -48,8 +59,6 @@ module.exports = async (req, res) => {
       };
       const id = "q" + item.t.toString(36) + crypto.randomBytes(3).toString("hex");
       await r.hset(KEY, { [id]: JSON.stringify(item) });
-      const list = await all(r);
-      if (list.length > MAX) await r.hdel(KEY, ...list.slice(MAX).map((x) => x.id));
       return res.status(200).json({ ok: true });
     }
 

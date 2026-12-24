@@ -14,8 +14,8 @@ module.exports = async (req, res) => {
     if (!a.ok) return res.status(a.status).json({ error: a.error });
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
     let r;
-    if (req.method === "POST") r = await save(body);
-    else if (req.method === "DELETE") r = await remove(body.id || req.query.id);
+    if (req.method === "POST") r = await save(body, { by: a.user });
+    else if (req.method === "DELETE") r = await remove(body.id || req.query.id, { by: a.user });
     else return res.status(405).json({ error: "지원하지 않는 요청이에요." });
     if (r.error) return res.status(400).json(r);
     return res.status(200).json(await list());

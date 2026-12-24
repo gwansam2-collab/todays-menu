@@ -1,3 +1,10 @@
+// 방문자 화면에서 난 오류를 관리자 화면의 '최근 오류'로 보낸다 (페이지당 3개까지)
+(function(){let sent=0;
+  const report=(msg,src,line)=>{if(sent>=3||!msg)return;sent++;
+    try{fetch("/api/errors",{method:"POST",keepalive:true,headers:{"content-type":"application/json"},body:JSON.stringify({msg:String(msg).slice(0,300),src:String(src||"").replace(location.origin,"").slice(0,120),line:line||0,path:location.pathname+location.hash})}).catch(()=>{})}catch(e){}};
+  window.addEventListener("error",e=>{if(e.filename&&!e.filename.startsWith(location.origin))return;report(e.message,e.filename,e.lineno)});
+  window.addEventListener("unhandledrejection",e=>{const r=e.reason;report(r&&r.message||String(r),r&&r.stack&&r.stack.split("\n")[1],0)});
+})();
 {
 const CATS=["한식", "중식", "일식", "양식", "분식", "아시안", "고기", "패스트푸드", "해산물", "해장", "야식·술안주", "건강식", "디저트·카페"];
 const ALG={egg:"계란",milk:"우유",buckwheat:"메밀",peanut:"땅콩",nut:"견과류",soy:"대두",wheat:"밀",crustacean:"새우·게",fish:"생선",shellfish:"조개·굴",squid:"오징어·문어",pork:"돼지고기",beef:"쇠고기",chicken:"닭고기",tomato:"토마토"};
@@ -72,7 +79,7 @@ function refresh(){
 function show(m,lead){
   current=m;$("pick").textContent=m?m.n:"?";
   $("lead").textContent=lead||(m?"오늘의 메뉴는":"오늘 점심은 이거다");
-  $("tags").innerHTML=m?m.c.concat(m.t.map(x=>MOODS[x]).filter(Boolean)).concat(m.mine?["내 메뉴"]:[]).concat(m.k&&m.k!=="meal"?[KIND[m.k]]:[]).map(x=>`<span class="tag">${esc(x)}</span>`).join("")+(pairs(m).length?`<span class="pair">짝꿍 추천: <b>${esc(pairs(m).join(" 또는 "))}</b> 곁들이면 완벽해요</span>`:"")+(m.d.length?`<span class="warn">들어갈 수 있는 것: ${esc(m.d.map(x=>DIS[x]).join(", "))}</span>`:"")+(m.a.length?`<span class="warn">주재료 알레르기: ${esc(m.a.map(x=>ALG[x]).join(", "))}</span>`:"")+(m.s.length?`<span class="warn soft">양념에 들었거나 가게에 따라 들어갈 수 있음: ${esc(m.s.map(x=>ALG[x]).join(", "))}</span>`:"")+(!m.mine?`<span class="warn caution">${m.a.length||m.s.length||m.d.length?"메뉴 이름으로 추정한 정보예요. 알레르기가 있다면 주문 전에 식당에 꼭 확인하세요. ":""}<button type="button" class="rep" id="report">틀린 정보 알려주기</button></span>`:""):"";
+  $("tags").innerHTML=m?m.c.concat(m.t.map(x=>MOODS[x]).filter(Boolean)).concat(m.mine?["내 메뉴"]:[]).concat(m.k&&m.k!=="meal"?[KIND[m.k]]:[]).map(x=>`<span class="tag">${esc(x)}</span>`).join("")+(pairs(m).length?`<span class="pair">짝꿍 추천: <b>${esc(pairs(m).join(" 또는 "))}</b> 곁들이면 완벽해요</span>`:"")+(m.d.length?`<span class="warn">들어갈 수 있는 것: ${esc(m.d.map(x=>DIS[x]).join(", "))}</span>`:"")+(m.a.length?`<span class="warn">주재료 알레르기: ${esc(m.a.map(x=>ALG[x]).join(", "))}</span>`:"")+(m.s.length?`<span class="warn soft">양념에 들었거나 가게에 따라 들어갈 수 있음: ${esc(m.s.map(x=>ALG[x]).join(", "))}</span>`:"")+(!m.mine?`<span class="warn caution">${m.a.length||m.s.length||m.d.length?(m.v?"운영자가 확인한 정보예요. 그래도 가게마다 다를 수 있으니 알레르기가 있다면 주문 전에 확인하세요. ":"메뉴 이름으로 추정한 정보예요. 알레르기가 있다면 주문 전에 식당에 꼭 확인하세요. "):""}<button type="button" class="rep" id="report">틀린 정보 알려주기</button></span>`:""):"";
   $("eat").disabled=!m;$("share").disabled=!m;
 }
 function spin(){
@@ -154,7 +161,7 @@ $("addf").addEventListener("submit",e=>{e.preventDefault();const n=$("addn").val
 $("mine").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b)return;st.mine.splice(+b.dataset.i,1);save();renderMine();refresh()});
 renderFilters();renderHist();renderMine();show(null);refresh();
 /* ---------- 메뉴 관리 ---------- */
-let canEdit=false,src="loading",PW="",aCats=[],aLimit=150,editing=null,eC=[],eT=[],eA=[],eS=[],eD=[],eK="meal",lastDel=null,toastT=0;
+let canEdit=false,src="loading",PW="",aCats=[],aLimit=150,editing=null,eC=[],eT=[],eA=[],eS=[],eD=[],eK="meal",eV=false,lastDel=null,toastT=0;
 const PAGE=150;
 $("aalg").innerHTML+=Object.entries(ALG).map(([k,v])=>`<option value="${k}">${esc(v)} 포함</option>`).join("")+Object.entries(DIS).map(([k,v])=>`<option value="${k}">${esc(v)} 들어감</option>`).join("");
 $("atag").innerHTML+=Object.entries(MOODS).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("");
@@ -174,8 +181,8 @@ function statusText(){
   setStatus(canEdit?"여기서 고친 내용은 모든 사람의 돌림판에 바로 반영돼요.":"보기 전용이에요. 메뉴를 고치려면 관리자 비밀번호로 로그인하세요.");
 }
 function aFiltered(){
-  const q=$("aq").value.trim().toLowerCase(),tg=$("atag").value,al=$("aalg").value,kd=$("akind").value;
-  let l=MENUS.filter(m=>(!q||m.n.toLowerCase().includes(q))&&(!aCats.length||m.c.some(c=>aCats.includes(c)))&&(!tg||m.t.includes(tg))&&(!al||m.a.includes(al)||m.s.includes(al)||m.d.includes(al))&&(!kd||(m.k||"meal")===kd));
+  const q=$("aq").value.trim().toLowerCase(),tg=$("atag").value,al=$("aalg").value,kd=$("akind").value,vr=$("aver").value;
+  let l=MENUS.filter(m=>(!q||m.n.toLowerCase().includes(q))&&(!aCats.length||m.c.some(c=>aCats.includes(c)))&&(!tg||m.t.includes(tg))&&(!al||m.a.includes(al)||m.s.includes(al)||m.d.includes(al))&&(!vr||(vr==="yes")===!!m.v)&&(!kd||(m.k||"meal")===kd));
   const byName=(a,b)=>a.n.localeCompare(b.n,"ko");
   l.sort($("asort").value==="name"?byName:(a,b)=>(CATS.indexOf(a.c[0])-CATS.indexOf(b.c[0]))||byName(a,b));
   return l;
@@ -185,7 +192,7 @@ function renderAdmin(){
   $("acats").innerHTML=CATS.map(c=>`<button class="chip" data-k="${esc(c)}" aria-pressed="${aCats.includes(c)}">${esc(c)}<b>${cnt[c]||0}</b></button>`).join("");
   const l=aFiltered(),shown=l.slice(0,aLimit);
   $("acount").textContent=`전체 ${MENUS.length}개 중 ${l.length}개${l.length>shown.length?`, ${shown.length}개 표시`:""}`;
-  $("abody").innerHTML=shown.length?shown.map(m=>`<tr><td class="nm" data-l="메뉴">${esc(m.n)}${m.k&&m.k!=="meal"?` <span class="tag lt">${esc(KIND[m.k])}</span>`:""}${m.p&&m.p.length?`<br><small>짝꿍: ${esc(m.p.join(", "))}</small>`:""}</td><td data-l="종류">${m.c.map(c=>`<span class="tag">${esc(c)}</span>`).join("")}</td><td data-l="특징">${m.t.map(t=>`<span class="tag lt">${esc(MOODS[t]||t)}</span>`).join("")}</td><td data-l="알레르기·싫은 재료" class="al">${m.a.length?`<span class="mainal">${esc(m.a.map(x=>ALG[x]).join(", "))}</span>`:""}${m.s.length?`<br>양념: ${esc(m.s.map(x=>ALG[x]).join(", "))}`:""}${m.d.length?`<br><b>${esc(m.d.map(x=>DIS[x]).join(", "))}</b>`:""}</td><td class="ed"><button data-id="${esc(m.id)}" ${canEdit?"":"disabled"}>편집</button></td></tr>`).join(""):`<tr><td colspan="5" class="empty">조건에 맞는 메뉴가 없어요.</td></tr>`;
+  $("abody").innerHTML=shown.length?shown.map(m=>`<tr><td class="nm" data-l="메뉴">${esc(m.n)}${m.v?` <span class="tag lt" title="정보 확인됨">✓ 확인</span>`:""}${m.k&&m.k!=="meal"?` <span class="tag lt">${esc(KIND[m.k])}</span>`:""}${m.p&&m.p.length?`<br><small>짝꿍: ${esc(m.p.join(", "))}</small>`:""}</td><td data-l="종류">${m.c.map(c=>`<span class="tag">${esc(c)}</span>`).join("")}</td><td data-l="특징">${m.t.map(t=>`<span class="tag lt">${esc(MOODS[t]||t)}</span>`).join("")}</td><td data-l="알레르기·싫은 재료" class="al">${m.a.length?`<span class="mainal">${esc(m.a.map(x=>ALG[x]).join(", "))}</span>`:""}${m.s.length?`<br>양념: ${esc(m.s.map(x=>ALG[x]).join(", "))}`:""}${m.d.length?`<br><b>${esc(m.d.map(x=>DIS[x]).join(", "))}</b>`:""}</td><td class="ed"><button data-id="${esc(m.id)}" ${canEdit?"":"disabled"}>편집</button></td></tr>`).join(""):`<tr><td colspan="5" class="empty">조건에 맞는 메뉴가 없어요.</td></tr>`;
   $("amore").hidden=l.length<=shown.length;
   $("anew").disabled=!canEdit;$("aout").hidden=!canEdit;$("alogin").hidden=canEdit||src!=="api";statusText();
   if(canEdit&&!inqLoaded&&typeof loadInq==="function"){inqLoaded=true;loadInq()}
@@ -194,15 +201,21 @@ function renderAdmin(){
   if(canEdit&&!logLoaded&&typeof loadLog==="function"){logLoaded=true;loadLog()}
   if(!canEdit){LOGS=[];logLoaded=false}
   if(typeof renderLog==="function")renderLog();
+  if(canEdit&&!bkLoaded&&typeof loadBk==="function"){bkLoaded=true;loadBk()}
+  if(canEdit&&!errLoaded&&typeof loadErr==="function"){errLoaded=true;loadErr()}
+  if(!canEdit){BKS=[];bkLoaded=false;ERRS=[];errLoaded=false;ME=""}
+  if(typeof renderBk==="function"){renderBk();renderErr();$("awho").textContent=canEdit&&ME?` · ${ME}`:""}
 }
 $("aq").addEventListener("input",()=>{aLimit=PAGE;renderAdmin()});
 $("atag").addEventListener("change",()=>{aLimit=PAGE;renderAdmin()});
 $("akind").addEventListener("change",()=>{aLimit=PAGE;renderAdmin()});
+$("aver").addEventListener("change",()=>{aLimit=PAGE;renderAdmin()});
 $("asort").addEventListener("change",renderAdmin);
 $("aalg").addEventListener("change",()=>{aLimit=PAGE;renderAdmin()});
 $("amore").addEventListener("click",()=>{aLimit+=PAGE;renderAdmin()});
 $("acats").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const k=b.dataset.k,i=aCats.indexOf(k);i<0?aCats.push(k):aCats.splice(i,1);aLimit=PAGE;renderAdmin()});
 function eChips(){
+  $("ev").setAttribute("aria-pressed",eV);
   $("ek").innerHTML=Object.entries(KIND).map(([k,v])=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${eK===k}">${esc(v)}</button>`).join("");
   $("ec").innerHTML=CATS.map(c=>`<button type="button" class="chip" data-k="${esc(c)}" aria-pressed="${eC.includes(c)}">${esc(c)}</button>`).join("");
   $("ed").innerHTML=Object.entries(DIS).map(([k,v])=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${eD.includes(k)}">${esc(v)}</button>`).join("");
@@ -212,12 +225,13 @@ function eChips(){
 }
 function openEd(m){
   editing=m||null;$("dlt").textContent=m?"메뉴 편집":"새 메뉴 추가";$("en").value=m?m.n:"";
-  eC=m?m.c.slice():aCats.slice(0,1);eT=m?m.t.slice():[];eA=m?m.a.slice():[];eS=m?m.s.slice():[];eD=m?m.d.slice():[];eK=m&&m.k||"meal";$("ep").value=m&&m.p?m.p.join(", "):"";$("eerr").textContent="";$("edel").hidden=!m;$("esave").disabled=false;eChips();
+  eC=m?m.c.slice():aCats.slice(0,1);eT=m?m.t.slice():[];eA=m?m.a.slice():[];eS=m?m.s.slice():[];eD=m?m.d.slice():[];eK=m&&m.k||"meal";eV=!!(m&&m.v);$("ep").value=m&&m.p?m.p.join(", "):"";$("eerr").textContent="";$("edel").hidden=!m;$("esave").disabled=false;eChips();
   const d=$("dlg");if(d.showModal)d.showModal();else d.setAttribute("open","");$("en").focus();
 }
 const closeEd=()=>{const d=$("dlg");if(d.close)d.close();else d.removeAttribute("open")};
 $("ec").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const k=b.dataset.k,i=eC.indexOf(k);i<0?eC.push(k):eC.splice(i,1);eChips()});
 $("ek").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;eK=b.dataset.k;eChips()});
+$("ev").addEventListener("click",()=>{eV=!eV;eChips()});
 $("et").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const k=b.dataset.k,i=eT.indexOf(k);i<0?eT.push(k):eT.splice(i,1);eChips()});
 $("ed").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const k=b.dataset.k,i=eD.indexOf(k);i<0?eD.push(k):eD.splice(i,1);eChips()});
 $("es").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const k=b.dataset.k,i=eS.indexOf(k);i<0?eS.push(k):eS.splice(i,1);eChips()});
@@ -232,13 +246,13 @@ $("ef").addEventListener("submit",async e=>{e.preventDefault();
   if(!eC.length)return $("eerr").textContent="종류를 하나 이상 골라 주세요.";
   if(MENUS.some(m=>m.n===n&&(!editing||m.id!==editing.id)))return $("eerr").textContent="같은 이름의 메뉴가 이미 있어요.";
   const id=editing?editing.id:"u"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  const data={n,c:CATS.filter(c=>eC.includes(c)),t:Object.keys(MOODS).filter(k=>eT.includes(k)),a:Object.keys(ALG).filter(k=>eA.includes(k)),s:Object.keys(ALG).filter(k=>eS.includes(k)&&!eA.includes(k)),d:Object.keys(DIS).filter(k=>eD.includes(k)),k:eK,p:eK==="meal"?[...new Set($("ep").value.split(/[,，]/).map(x=>x.trim().replace(/\s+/g," ")).filter(x=>x&&x.length<=30&&x!==n))].slice(0,5):[]};
+  const data={n,c:CATS.filter(c=>eC.includes(c)),t:Object.keys(MOODS).filter(k=>eT.includes(k)),a:Object.keys(ALG).filter(k=>eA.includes(k)),s:Object.keys(ALG).filter(k=>eS.includes(k)&&!eA.includes(k)),d:Object.keys(DIS).filter(k=>eD.includes(k)),v:eV,k:eK,p:eK==="meal"?[...new Set($("ep").value.split(/[,，]/).map(x=>x.trim().replace(/\s+/g," ")).filter(x=>x&&x.length<=30&&x!==n))].slice(0,5):[]};
   $("esave").disabled=true;
   try{await api("POST",{id,...data});closeEd();toast(editing?`'${n}' 메뉴를 고쳤어요`:`'${n}' 메뉴를 추가했어요`)}
   catch(err){$("eerr").textContent=err.message||"저장하지 못했어요. 다시 시도해 주세요.";$("esave").disabled=false}
 });
 $("edel").addEventListener("click",async()=>{if(!editing)return;const m=editing;
-  try{await api("DELETE",{id:m.id});closeEd();lastDel={id:m.id,data:{n:m.n,c:m.c,t:m.t,a:m.a,s:m.s,d:m.d,k:m.k,p:m.p}};toast(`'${m.n}' 메뉴를 지웠어요`,true)}
+  try{await api("DELETE",{id:m.id});closeEd();lastDel={id:m.id,data:{n:m.n,c:m.c,t:m.t,a:m.a,s:m.s,d:m.d,k:m.k,p:m.p,v:!!m.v}};toast(`'${m.n}' 메뉴를 지웠어요`,true)}
   catch(err){$("eerr").textContent="지우지 못했어요. 다시 시도해 주세요."}
 });
 $("tundo").addEventListener("click",async()=>{if(freeUndo){const f=freeUndo;freeUndo=null;$("toast").hidden=true;f();return}
@@ -246,7 +260,7 @@ $("tundo").addEventListener("click",async()=>{if(freeUndo){const f=freeUndo;free
   try{await api("POST",{id:d.id,...d.data});toast(`'${d.data.n}' 메뉴를 되살렸어요`)}catch(err){toast("되돌리지 못했어요")}});
 function clean(id,d){
   if(!d||typeof d.n!=="string"||!d.n.trim())return null;
-  return {id,n:d.n.trim().slice(0,30),c:Array.isArray(d.c)?CATS.filter(c=>d.c.includes(c)):[],t:Array.isArray(d.t)?Object.keys(MOODS).filter(k=>d.t.includes(k)):[],a:Array.isArray(d.a)?Object.keys(ALG).filter(k=>d.a.includes(k)):[],s:Array.isArray(d.s)?Object.keys(ALG).filter(k=>d.s.includes(k)):[],d:Array.isArray(d.d)?Object.keys(DIS).filter(k=>d.d.includes(k)):[],k:KIND[d.k]?d.k:"meal",p:Array.isArray(d.p)?d.p.filter(x=>typeof x==="string").slice(0,5):[]};
+  return {id,n:d.n.trim().slice(0,30),c:Array.isArray(d.c)?CATS.filter(c=>d.c.includes(c)):[],t:Array.isArray(d.t)?Object.keys(MOODS).filter(k=>d.t.includes(k)):[],a:Array.isArray(d.a)?Object.keys(ALG).filter(k=>d.a.includes(k)):[],s:Array.isArray(d.s)?Object.keys(ALG).filter(k=>d.s.includes(k)):[],d:Array.isArray(d.d)?Object.keys(DIS).filter(k=>d.d.includes(k)):[],v:d.v===true,k:KIND[d.k]?d.k:"meal",p:Array.isArray(d.p)?d.p.filter(x=>typeof x==="string").slice(0,5):[]};
 }
 // 빈 돌림판: 사용자가 직접 채우는 돌림판
 const fcx=$("fwheel").getContext("2d");
@@ -362,11 +376,13 @@ $("qlist").addEventListener("click",e=>{const b=e.target.closest("button[data-q]
   else inqApi("DELETE",{id:q.id}).then(()=>toast("문의를 지웠어요")).catch(err=>toast(err.message))});
 // 변경 기록
 const OPS={add:"추가",edit:"수정",delete:"삭제",restore:"되돌림"};
-const FL={n:"이름",c:"종류",k:"구분",t:"특징",a:"주재료 알레르기",s:"양념 알레르기",d:"싫은 재료",p:"짝꿍"};
+const FL={n:"이름",c:"종류",k:"구분",t:"특징",a:"주재료 알레르기",s:"양념 알레르기",d:"싫은 재료",p:"짝꿍",v:"정보 확인"};
+OPS.bulk="전체 교체";
 let LOGS=[],logLoaded=false,logLimit=30,logArm=null;
-function lab(f,v){if(v==null)return "없음";if(f==="n")return v;if(f==="k")return KIND[v]||v;
+function lab(f,v){if(f==="v")return v?"확인함":"확인 안 함";if(v==null)return "없음";if(f==="n")return v;if(f==="k")return KIND[v]||v;
   const map=f==="t"?MOODS:f==="a"||f==="s"?ALG:f==="d"?DIS:null;const a=Array.isArray(v)?v:[];return a.map(x=>map?map[x]||x:x).join(", ")||"없음"}
 function diffOf(e){
+  if(e.op==="bulk")return [`메뉴 ${e.count||0}개로 통째로 바꿨어요. 바꾸기 직전 상태는 백업 칸에 있어요.`];
   if(!e.before)return [`새로 추가: ${lab("c",e.after&&e.after.c)}`];
   if(!e.after)return ["메뉴를 지웠어요"];
   const norm=v=>JSON.stringify(Array.isArray(v)?v.slice().sort():v??null);
@@ -383,7 +399,7 @@ function loadLog(){logApi("GET").catch(err=>{logLoaded=true;LOGS=[];renderLog();
 function renderLog(){
   $("logbox").hidden=!canEdit;
   const shown=LOGS.slice(0,logLimit);
-  $("llist").innerHTML=!logLoaded?`<li class="empty">불러오는 중…</li>`:shown.length?shown.map(e=>`<li><div class="qhead"><span class="op ${esc(e.op)}">${esc(OPS[e.op]||e.op)}</span><b>${esc(e.n)}</b><time>${qDate(e.t)}</time></div><p class="ldiff">${diffOf(e).map(x=>`<span>${esc(x)}</span>`).join("")}</p><div class="qacts"><button data-h="${esc(e.h)}">${logArm===e.h?"정말 되돌릴까요? 한 번 더 누르세요":e.before?"이 변경 전으로 되돌리기":"이 추가 취소하기"}</button></div></li>`).join(""):`<li class="empty">아직 바뀐 내용이 없어요. 기본 메뉴 그대로예요.</li>`;
+  $("llist").innerHTML=!logLoaded?`<li class="empty">불러오는 중…</li>`:shown.length?shown.map(e=>`<li><div class="qhead"><span class="op ${esc(e.op)}">${esc(OPS[e.op]||e.op)}</span><b>${esc(e.n)}</b><time>${qDate(e.t)}</time>${e.by?`<span>${esc(e.by)}</span>`:""}</div><p class="ldiff">${diffOf(e).map(x=>`<span>${esc(x)}</span>`).join("")}</p>${e.op==="bulk"?"":`<div class="qacts"><button data-h="${esc(e.h)}">`}${e.op==="bulk"?"":logArm===e.h?"정말 되돌릴까요? 한 번 더 누르세요":e.before?"이 변경 전으로 되돌리기":"이 추가 취소하기"}${e.op==="bulk"?"":"</button></div>"}</li>`).join(""):`<li class="empty">아직 바뀐 내용이 없어요. 기본 메뉴 그대로예요.</li>`;
   $("lmore").hidden=LOGS.length<=shown.length;
 }
 $("lreload").addEventListener("click",loadLog);
@@ -397,6 +413,44 @@ $("aexport").addEventListener("click",()=>{
   const blob=new Blob([JSON.stringify(MENUS,null,1)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`todays-menu-${ymd}.json`;document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast(`메뉴 ${MENUS.length}개를 내려받았어요`)});
+// 백업
+let ME="",BKS=[],bkLoaded=false,bkArm=null;
+async function bkApi(method,body,q){
+  const r=await fetch("/api/backup"+(q||""),{method,headers:{"content-type":"application/json","x-admin-token":PW},body:body?JSON.stringify(body):undefined});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||"백업을 불러오지 못했어요.");
+  if(j.backups)BKS=j.backups;bkLoaded=true;if(j.menus)setMenus(j.menus);if(j.items){LOGS=j.items;renderLog()}renderBk();return j;
+}
+function loadBk(){bkApi("GET",null,"?list=1").catch(err=>{bkLoaded=true;BKS=[];renderBk();$("bklist").innerHTML=`<li class="empty">${esc(err.message)}</li>`})}
+function renderBk(){
+  $("bkbox").hidden=!canEdit;
+  $("bklist").innerHTML=!bkLoaded?`<li class="empty">불러오는 중…</li>`:BKS.length?BKS.map(b=>`<li><div class="qhead"><b>${esc(b.label)}</b><time>${qDate(b.t)}</time><span>메뉴 ${b.n}개</span>${b.by?`<span>${esc(b.by)}</span>`:""}</div><div class="qacts" style="margin-top:6px"><button data-b="${esc(b.label)}">${bkArm===b.label?"정말 이 백업으로 바꿀까요? 한 번 더 누르세요":"이 백업으로 되돌리기"}</button></div></li>`).join(""):`<li class="empty">아직 백업이 없어요. 메뉴를 한 번이라도 고치면 다음 새벽부터 쌓여요.</li>`;
+}
+$("bknow").addEventListener("click",()=>bkApi("POST",{action:"now"}).then(()=>toast("지금 상태를 백업했어요")).catch(err=>toast(err.message)));
+$("bklist").addEventListener("click",e=>{const b=e.target.closest("button[data-b]");if(!b)return;const l=b.dataset.b;
+  if(bkArm!==l){bkArm=l;renderBk();setTimeout(()=>{if(bkArm===l){bkArm=null;renderBk()}},5000);return}
+  bkArm=null;b.disabled=true;bkApi("POST",{action:"restore",label:l}).then(()=>toast(`'${l}' 백업으로 되돌렸어요`)).catch(err=>{toast(err.message);renderBk()})});
+$("bkimport").addEventListener("click",()=>$("bkfile").click());
+$("bkfile").addEventListener("change",async()=>{const f=$("bkfile").files[0];$("bkfile").value="";if(!f)return;
+  let list;try{list=JSON.parse(await f.text())}catch(e){return toast("JSON 파일을 읽지 못했어요")}
+  if(!Array.isArray(list))return toast("메뉴 목록(배열) 모양의 JSON이 아니에요");
+  bkArm="__import";renderBk();toast(`메뉴 ${list.length}개로 전체를 바꿔요. 지금 상태는 자동으로 백업돼요`);
+  bkApi("POST",{action:"import",menus:list}).then(()=>{bkArm=null;toast(`메뉴 ${list.length}개로 바꿨어요`)}).catch(err=>{bkArm=null;renderBk();toast(err.message)})});
+// 최근 오류
+let ERRS=[],errLoaded=false;
+async function errApi(method){
+  const r=await fetch("/api/errors",{method,headers:{"x-admin-token":PW}});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||"오류 기록을 불러오지 못했어요.");
+  ERRS=j.items||[];errLoaded=true;renderErr();
+}
+function loadErr(){errApi("GET").catch(err=>{errLoaded=true;ERRS=[];renderErr();$("errlist").innerHTML=`<li class="empty">${esc(err.message)}</li>`})}
+function renderErr(){
+  $("errbox").hidden=!canEdit;$("errcnt").textContent=ERRS.length?String(ERRS.length):"";
+  $("errlist").innerHTML=!errLoaded?`<li class="empty">불러오는 중…</li>`:ERRS.length?ERRS.map(x=>`<li><div class="qhead"><time>${qDate(x.t)}</time><span>${esc(x.ua)}</span><span>${esc(x.path||"/")}</span></div><p class="qtext">${esc(x.msg)}</p>${x.src?`<p class="qhead">${esc(x.src)}${x.line?":"+x.line:""}</p>`:""}</li>`).join(""):`<li class="empty">최근 오류가 없어요. 👍</li>`;
+}
+$("errreload").addEventListener("click",loadErr);
+$("errclear").addEventListener("click",()=>errApi("DELETE").then(()=>toast("오류 기록을 비웠어요")).catch(err=>toast(err.message)));
 let sharedDone=false;
 function openShared(){
   if(sharedDone)return;sharedDone=true;
@@ -431,7 +485,7 @@ async function api(method,body){
 async function login(pw){
   const r=await fetch("/api/login",{method:"POST",headers:{"x-admin-password":pw}});
   const k=r.ok?await r.clone().json().catch(()=>({})):{};
-  if(r.ok&&k.token){PW=k.token;canEdit=true;try{sessionStorage.setItem("tm-tok",k.token)}catch(e){}return true}
+  if(r.ok&&k.token){PW=k.token;ME=k.user||"";canEdit=true;try{sessionStorage.setItem("tm-tok",k.token)}catch(e){}return true}
   const j=await r.json().catch(()=>({}));
   return j.error||(r.status===401?"비밀번호가 맞지 않아요.":"로그인하지 못했어요. 잠시 뒤 다시 시도해 주세요.");
 }
@@ -444,7 +498,7 @@ $("aout").addEventListener("click",()=>{PW="";canEdit=false;try{sessionStorage.r
   catch(e){try{const r=await fetch("menus.json");src="file";setMenus(await r.json())}catch(e2){src="file";setMenus([])}}
   // 예전 방식으로 저장된 비밀번호는 지우고, 저장된 토큰이 아직 유효한지만 확인한다
   let tok="";try{sessionStorage.removeItem("tm-pw");tok=sessionStorage.getItem("tm-tok")||""}catch(e){}
-  if(tok&&src==="api"){const ok=await fetch("/api/login",{method:"POST",headers:{"x-admin-token":tok}}).then(r=>r.ok).catch(()=>false);if(ok===true){PW=tok;canEdit=true;if(!$("admin").hidden)renderAdmin()}else{try{sessionStorage.removeItem("tm-tok")}catch(e){}}}
+  if(tok&&src==="api"){const me=await fetch("/api/login",{method:"POST",headers:{"x-admin-token":tok}}).then(r=>r.ok?r.json():null).catch(()=>null);const ok=!!me;if(ok){ME=me.user||"";PW=tok;canEdit=true;if(!$("admin").hidden)renderAdmin()}else{try{sessionStorage.removeItem("tm-tok")}catch(e){}}}
 })();
 route();
 
