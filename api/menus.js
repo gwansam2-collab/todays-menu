@@ -1,11 +1,12 @@
-const { db, list, save, remove, isAdmin } = require("../lib/store");
+const { db, list, save, remove, adminCheck } = require("../lib/store");
 
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   try {
     if (!db()) return res.status(503).json({ error: "저장소가 연결되지 않았어요." });
     if (req.method === "GET") return res.status(200).json(await list());
-    if (!isAdmin(req)) return res.status(401).json({ error: "관리자만 편집할 수 있어요." });
+    const a = await adminCheck(req);
+    if (!a.ok) return res.status(a.status).json({ error: a.error });
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
     let r;
     if (req.method === "POST") r = await save(body);

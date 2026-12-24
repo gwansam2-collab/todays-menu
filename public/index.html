@@ -275,7 +275,7 @@ dialog::backdrop{background:rgba(27,21,18,.55)}
     </div>
   </section>
 </main>
-<footer class="foot" id="foot"><span>메뉴 추가 요청, 틀린 정보, 오류 모두 환영해요.</span><span class="fr"><button class="linkbtn" id="qopen">문의·제안하기</button><a class="alink" href="/admin">관리자</a></span></footer>
+<footer class="foot" id="foot"><span>메뉴 추가 요청, 틀린 정보, 오류 모두 환영해요.</span><span class="fr"><button class="linkbtn" id="qopen">문의·제안하기</button><a class="alink" href="/privacy.html">개인정보 처리방침</a><a class="alink" href="/admin">관리자</a></span></footer>
 <section class="admin" id="admin" hidden>
   <div class="abar"><b>오늘의 메뉴는 · 관리자</b><a href="/">사이트로 가기 →</a></div>
   <div class="ahead">
@@ -311,7 +311,7 @@ dialog::backdrop{background:rgba(27,21,18,.55)}
     <div class="field"><label for="qtext">내용</label><textarea id="qtext" maxlength="1000" required></textarea><span class="cnt" id="qcnt">0 / 1000</span></div>
     <div class="field"><label for="qcontact">답장받을 연락처 (선택)</label><input id="qcontact" maxlength="100" autocomplete="off" placeholder="이메일이나 카톡 아이디"></div>
     <div class="hp" aria-hidden="true"><label for="qweb">비워 두세요</label><input id="qweb" tabindex="-1" autocomplete="off"></div>
-    <p class="note" style="margin-top:0">연락처는 답장이 필요할 때만 적어 주세요. 답장에만 쓰고, 문의를 지우면 함께 지워져요. 문의는 최근 500개까지만 보관해요.</p>
+    <p class="note" style="margin-top:0">연락처는 답장이 필요할 때만 적어 주세요. 답장에만 쓰고, 문의를 지우면 함께 지워져요. 문의는 최근 500개까지만 보관해요. <a href="/privacy.html" target="_blank" rel="noopener" style="color:inherit">개인정보 처리방침</a></p>
     <p class="err" id="qerr" role="alert"></p>
     <div class="dacts"><button type="button" id="qcancel" style="margin-left:auto">취소</button><button type="submit" class="go" id="qsend">보내기</button></div>
   </form>
@@ -710,7 +710,8 @@ async function api(method,body){
 async function login(pw){
   const r=await fetch("/api/login",{method:"POST",headers:{"x-admin-password":pw}});
   if(r.ok){PW=pw;canEdit=true;try{sessionStorage.setItem("tm-pw",pw)}catch(e){}return true}
-  return r.status===401?"비밀번호가 맞지 않아요.":"로그인하지 못했어요. 잠시 뒤 다시 시도해 주세요.";
+  const j=await r.json().catch(()=>({}));
+  return j.error||(r.status===401?"비밀번호가 맞지 않아요.":"로그인하지 못했어요. 잠시 뒤 다시 시도해 주세요.");
 }
 $("alogin").addEventListener("submit",async e=>{e.preventDefault();const pw=$("apw").value;if(!pw)return;
   $("aerr").textContent="";const ok=await login(pw).catch(()=>"로그인하지 못했어요.");
@@ -720,7 +721,7 @@ $("aout").addEventListener("click",()=>{PW="";canEdit=false;try{sessionStorage.r
   try{const r=await fetch("/api/menus",{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();src="api";setMenus(j.menus)}
   catch(e){try{const r=await fetch("menus.json");src="file";setMenus(await r.json())}catch(e2){src="file";setMenus([])}}
   let pw="";try{pw=sessionStorage.getItem("tm-pw")||""}catch(e){}
-  if(pw&&src==="api"&&await login(pw).catch(()=>false)===true&&!$("admin").hidden)renderAdmin();
+  if(pw&&src==="api"){const ok=await login(pw).catch(()=>false);if(ok===true){if(!$("admin").hidden)renderAdmin()}else{try{sessionStorage.removeItem("tm-pw")}catch(e){}}}
 })();
 route();
 

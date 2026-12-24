@@ -1,5 +1,5 @@
 const crypto = require("crypto");
-const { db, isAdmin } = require("../lib/store");
+const { db, adminCheck } = require("../lib/store");
 
 const KEY = "inquiries";
 const MAX = 500;
@@ -53,7 +53,8 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ok: true });
     }
 
-    if (!isAdmin(req)) return res.status(401).json({ error: "관리자만 볼 수 있어요." });
+    const a = await adminCheck(req);
+    if (!a.ok) return res.status(a.status).json({ error: a.error });
     if (req.method === "GET") return res.status(200).json({ items: await all(r) });
     if (req.method === "POST" && body.action === "read") {
       const ids = (Array.isArray(body.ids) ? body.ids : [body.id]).filter((x) => typeof x === "string");
