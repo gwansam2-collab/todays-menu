@@ -150,6 +150,9 @@ dialog::backdrop{background:rgba(27,21,18,.55)}
 .foot{max-width:1240px;margin:0 auto;padding:8px max(5vw,16px) 40px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
 .linkbtn{min-height:36px;border:0;padding:0;background:none;text-decoration:underline;text-underline-offset:3px;font-size:14px;color:inherit}
 .linkbtn:hover{background:none}
+.foot .fr{display:flex;gap:16px;align-items:center}
+.alink{color:var(--mute);font-size:13px;text-decoration:none;opacity:.75}
+.alink:hover{text-decoration:underline;opacity:1}
 .ticket .rep{display:inline;min-height:0;padding:0;border:0;background:none;color:#1b1512;font:inherit;font-weight:400;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .ticket .rep:hover{background:none;opacity:.7}
 .field textarea{width:100%;font:inherit;font-size:16px;min-height:140px;padding:10px 12px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);resize:vertical}
@@ -272,7 +275,7 @@ dialog::backdrop{background:rgba(27,21,18,.55)}
     </div>
   </section>
 </main>
-<footer class="foot" id="foot"><span>메뉴 추가 요청, 틀린 정보, 오류 모두 환영해요.</span><button class="linkbtn" id="qopen">문의·제안하기</button></footer>
+<footer class="foot" id="foot"><span>메뉴 추가 요청, 틀린 정보, 오류 모두 환영해요.</span><span class="fr"><button class="linkbtn" id="qopen">문의·제안하기</button><a class="alink" href="/admin">관리자</a></span></footer>
 <section class="admin" id="admin" hidden>
   <div class="abar"><b>오늘의 메뉴는 · 관리자</b><a href="/">사이트로 가기 →</a></div>
   <div class="ahead">
