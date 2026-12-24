@@ -49,11 +49,14 @@ main{max-width:1240px;margin:auto;padding:clamp(20px,3vw,40px) max(5vw,16px);dis
 .hero{position:relative;width:max-content;margin:0 0 10px}
 .plate{width:116px;height:116px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 8px #fff2c2,0 3px 0 #c7900a;display:grid;place-items:center;font-size:64px;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 .stamp{position:absolute;left:96px;top:34px;white-space:nowrap;font:400 26px/1 "Black Han Sans",sans-serif;color:var(--red);border:4px solid var(--red);border-radius:8px;padding:6px 10px 4px;background:rgba(255,255,255,.75);transform:rotate(-12deg)}
+.fres{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}
+.fres .stamp{position:static;margin:4px 0 8px}
+.stamp.go{animation:stamp .5s .1s cubic-bezier(.2,1.6,.4,1) both}
 .hero.go .plate{animation:plate .45s cubic-bezier(.2,1.4,.4,1) both}
 .hero.go .stamp{animation:stamp .5s .35s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes plate{from{transform:scale(.3) rotate(-30deg);opacity:0}to{transform:none;opacity:1}}
 @keyframes stamp{0%{transform:rotate(-12deg) scale(2.6);opacity:0}60%{opacity:1}100%{transform:rotate(-12deg) scale(1);opacity:1}}
-@media(prefers-reduced-motion:reduce){.hero.go .plate,.hero.go .stamp{animation:none}}
+@media(prefers-reduced-motion:reduce){.hero.go .plate,.hero.go .stamp,.stamp.go{animation:none}}
 .ticket .name{font-size:clamp(40px,7vw,72px);margin:6px 0 4px;min-height:1.05em}
 .ticket .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .warn{display:block;width:100%;margin-top:6px;font-size:14px}
@@ -285,7 +288,7 @@ dialog::backdrop{background:rgba(27,21,18,.55)}
     </div>
     <div class="ticket" aria-live="polite">
       <small id="flead">무엇이든 넣고 돌려 보세요</small>
-      <div class="name disp" id="fpick">?</div>
+      <div class="fres"><div class="name disp" id="fpick">?</div><div class="stamp" id="fstamp" hidden aria-hidden="true">이걸로 결정!</div></div>
       <div class="acts">
         <button class="go" id="fout" disabled>이거 빼고 다시 돌리기</button>
         <button id="fshare" disabled>이 돌림판 공유하기</button>

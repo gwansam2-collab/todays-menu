@@ -283,10 +283,11 @@ function renderFree(){
   if(!fspinning)drawFree();
 }
 function setFree(list,msg){
-  const prev=st.free.slice();st.free=list;fwin=null;$("fpick").textContent="?";$("flead").textContent="무엇이든 넣고 돌려 보세요";
+  const prev=st.free.slice();st.free=list;fwin=null;$("fpick").textContent="?";fStamp(false);$("flead").textContent="무엇이든 넣고 돌려 보세요";
   save();renderFree();needFont(st.free).then(()=>{if(!fspinning)drawFree()});
   if(msg){freeUndo=()=>{st.free=prev;fwin=null;save();renderFree()};toast(msg,"free")}
 }
+function fStamp(on){const s=$("fstamp");s.hidden=!on;s.classList.remove("go");if(on){void s.offsetWidth;s.classList.add("go")}}
 function spinFree(){
   const list=fItems();if(fspinning||list.length<2)return;
   fspinning=true;renderFree();
@@ -296,9 +297,9 @@ function spinFree(){
   const base=fangle-(fangle%(Math.PI*2));
   const end=base+Math.PI*2*(reduce?1:6)+((target%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
   const start=fangle,dur=reduce?300:3800,t0=performance.now();
-  $("fpick").textContent="두구두구…";
+  $("fpick").textContent="두구두구…";fStamp(false);
   const step=now=>{const k=Math.min(1,(now-t0)/dur),e=1-(1-k)**4;fangle=start+(end-start)*e;drawWheel(fcx,list,fangle,"");
-    if(k<1)requestAnimationFrame(step);else{fangle%=Math.PI*2;fspinning=false;fwin=win;$("flead").textContent="당첨!";$("fpick").textContent=list[win].n;renderFree()}};
+    if(k<1)requestAnimationFrame(step);else{fangle%=Math.PI*2;fspinning=false;fwin=win;fStamp(true);$("flead").textContent="당첨!";$("fpick").textContent=list[win].n;renderFree()}};
   requestAnimationFrame(step);
 }
 function addFree(text){
