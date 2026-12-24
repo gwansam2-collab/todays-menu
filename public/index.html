@@ -88,9 +88,34 @@ button:hover{background:var(--soft)}
 .admin{max-width:1240px;margin:auto;padding:clamp(20px,3vw,40px) max(5vw,16px)}
 .ahead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
 .ahead h2{font-size:clamp(32px,5vw,44px)}
+.abar{display:none}
+body.adm .sign,body.adm .foot{display:none}
+body.adm{font-size:14px}
+body.adm .abar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0 10px;margin-bottom:12px;border-bottom:2px solid var(--red);font-size:14px}
+body.adm .abar b{color:var(--red)}
+body.adm .abar a{color:inherit}
+body.adm .admin{max-width:1100px;padding:12px max(3vw,12px) 32px}
+body.adm .ahead h2,body.adm .inbox h2{font-size:22px}
+body.adm .status{font-size:13px}
+body.adm button,body.adm .atools input,body.adm .atools select{min-height:34px;font-size:14px;padding:0 10px}
+body.adm .atools{margin:12px 0 8px}
+body.adm .chip{min-height:30px;padding:0 10px;font-size:13px}
+body.adm .chips{gap:5px}
+body.adm th,body.adm td{padding:4px 6px}
+body.adm td.nm{font-size:14px}
+body.adm td.al{font-size:12px}
+body.adm .tag{font-size:11px;padding:1px 7px}
+body.adm td.ed button{min-height:28px;padding:0 10px}
+body.adm .inbox{margin-top:24px;padding-top:10px}
+body.adm .qlist li{padding:8px 10px}
+body.adm .qtext{margin:4px 0}
+body.adm .qacts button{min-height:28px}
+body.adm .dl{padding:16px}
+body.adm .dl h3{font-size:20px}
+body.adm .field{margin-bottom:10px}
 .status{margin:6px 0 0;color:var(--mute)}
 .status.warn{color:var(--red)}
-.atools{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;margin:18px 0 10px}
+.atools{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;gap:8px;margin:18px 0 10px}
 .atools input,.atools select,.field input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 button.go{background:var(--ink);color:var(--bg)}
 button:disabled{opacity:.45;cursor:not-allowed}
@@ -125,7 +150,8 @@ dialog::backdrop{background:rgba(27,21,18,.55)}
 .foot{max-width:1240px;margin:0 auto;padding:8px max(5vw,16px) 40px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
 .linkbtn{min-height:36px;border:0;padding:0;background:none;text-decoration:underline;text-underline-offset:3px;font-size:14px;color:inherit}
 .linkbtn:hover{background:none}
-.ticket .linkbtn{color:#1b1512;margin-top:10px}
+.ticket .rep{display:inline;min-height:0;padding:0;border:0;background:none;color:#1b1512;font:inherit;font-weight:400;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.ticket .rep:hover{background:none;opacity:.7}
 .field textarea{width:100%;font:inherit;font-size:16px;min-height:140px;padding:10px 12px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);resize:vertical}
 .field .cnt{display:block;text-align:right;color:var(--mute);font-size:13px}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
@@ -148,7 +174,7 @@ dialog::backdrop{background:rgba(27,21,18,.55)}
 </style>
 </head>
 <body>
-<header class="sign"><div class="in"><h1>오늘의 메뉴는?</h1><nav class="tabs" aria-label="화면"><a href="#" id="tplay">돌림판</a><a href="#free" id="tfree">빈 돌림판</a><a href="#admin" id="tadmin" hidden>메뉴 관리</a></nav></div></header>
+<header class="sign"><div class="in"><h1>오늘의 메뉴는?</h1><nav class="tabs" aria-label="화면"><a href="#" id="tplay">돌림판</a><a href="#free" id="tfree">빈 돌림판</a></nav></div></header>
 <main id="play">
   <section>
     <div class="wheelbox">
@@ -164,7 +190,6 @@ dialog::backdrop{background:rgba(27,21,18,.55)}
       <div class="name disp" id="pick">?</div>
       <div id="why"></div>
       <div class="meta" id="tags"></div>
-      <button class="linkbtn" id="report" hidden>이 메뉴 정보가 틀렸어요</button>
       <div class="acts">
         <button class="go" id="eat">이걸로 먹을게요</button>
         <button id="again">다시 돌리기</button>
@@ -249,6 +274,7 @@ dialog::backdrop{background:rgba(27,21,18,.55)}
 </main>
 <footer class="foot" id="foot"><span>메뉴 추가 요청, 틀린 정보, 오류 모두 환영해요.</span><button class="linkbtn" id="qopen">문의·제안하기</button></footer>
 <section class="admin" id="admin" hidden>
+  <div class="abar"><b>오늘의 메뉴는 · 관리자</b><a href="/">사이트로 가기 →</a></div>
   <div class="ahead">
     <div><h2>메뉴 관리</h2><p class="status" id="astatus">메뉴를 불러오는 중이에요…</p></div>
     <div class="acts" style="margin:0"><button id="aout" hidden>로그아웃</button><button class="go" id="anew" disabled>새 메뉴 추가</button></div>
@@ -369,8 +395,8 @@ function refresh(){
 function show(m,lead){
   current=m;$("pick").textContent=m?m.n:"?";
   $("lead").textContent=lead||(m?"오늘의 메뉴는":"오늘 점심은 이거다");
-  $("tags").innerHTML=m?m.c.concat(m.t.map(x=>MOODS[x]).filter(Boolean)).concat(m.mine?["내 메뉴"]:[]).concat(m.k&&m.k!=="meal"?[KIND[m.k]]:[]).map(x=>`<span class="tag">${esc(x)}</span>`).join("")+(pairs(m).length?`<span class="pair">짝꿍 추천: <b>${esc(pairs(m).join(" 또는 "))}</b> 곁들이면 완벽해요</span>`:"")+(m.d.length?`<span class="warn">들어갈 수 있는 것: ${esc(m.d.map(x=>DIS[x]).join(", "))}</span>`:"")+(m.a.length?`<span class="warn">주재료 알레르기: ${esc(m.a.map(x=>ALG[x]).join(", "))}</span>`:"")+(m.s.length?`<span class="warn soft">양념에 들었거나 가게에 따라 들어갈 수 있음: ${esc(m.s.map(x=>ALG[x]).join(", "))}</span>`:"")+(!m.mine&&(m.a.length||m.s.length||m.d.length)?`<span class="warn caution">메뉴 이름으로 추정한 정보예요. 알레르기가 있다면 주문 전에 식당에 꼭 확인하세요.</span>`:""):"";
-  $("eat").disabled=!m;$("share").disabled=!m;$("report").hidden=!m||!!m.mine;
+  $("tags").innerHTML=m?m.c.concat(m.t.map(x=>MOODS[x]).filter(Boolean)).concat(m.mine?["내 메뉴"]:[]).concat(m.k&&m.k!=="meal"?[KIND[m.k]]:[]).map(x=>`<span class="tag">${esc(x)}</span>`).join("")+(pairs(m).length?`<span class="pair">짝꿍 추천: <b>${esc(pairs(m).join(" 또는 "))}</b> 곁들이면 완벽해요</span>`:"")+(m.d.length?`<span class="warn">들어갈 수 있는 것: ${esc(m.d.map(x=>DIS[x]).join(", "))}</span>`:"")+(m.a.length?`<span class="warn">주재료 알레르기: ${esc(m.a.map(x=>ALG[x]).join(", "))}</span>`:"")+(m.s.length?`<span class="warn soft">양념에 들었거나 가게에 따라 들어갈 수 있음: ${esc(m.s.map(x=>ALG[x]).join(", "))}</span>`:"")+(!m.mine?`<span class="warn caution">${m.a.length||m.s.length||m.d.length?"메뉴 이름으로 추정한 정보예요. 알레르기가 있다면 주문 전에 식당에 꼭 확인하세요. ":""}<button type="button" class="rep" id="report">틀린 정보 알려주기</button></span>`:""):"";
+  $("eat").disabled=!m;$("share").disabled=!m;
 }
 function spin(){
   if(spinning)return;
@@ -451,11 +477,13 @@ let canEdit=false,src="loading",PW="",aCats=[],aLimit=150,editing=null,eC=[],eT=
 const PAGE=150;
 $("aalg").innerHTML+=Object.entries(ALG).map(([k,v])=>`<option value="${k}">${esc(v)} 포함</option>`).join("")+Object.entries(DIS).map(([k,v])=>`<option value="${k}">${esc(v)} 들어감</option>`).join("");
 $("atag").innerHTML+=Object.entries(MOODS).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("");
-// 메뉴 관리 탭은 관리자로 로그인했거나 #admin 주소로 들어왔을 때만 보인다
-function adminTab(){$("tadmin").hidden=!canEdit&&location.hash!=="#admin"}
-function route(){const v=location.hash==="#admin"?"admin":location.hash==="#free"?"free":"play";
-  for(const k of ["admin","free","play"]){$(k).hidden=v!==k;$("t"+k).setAttribute("aria-current",v===k?"page":"false")}
-  adminTab();
+// 관리자 화면은 /admin 주소에서만 따로 열린다 (예전 #admin 주소는 옮겨 준다)
+const ADMIN=location.pathname.replace(/\/+$/,"")==="/admin";
+if(!ADMIN&&location.hash==="#admin")location.replace("/admin");
+document.body.classList.toggle("adm",ADMIN);
+function route(){const v=ADMIN?"admin":location.hash==="#free"?"free":"play";
+  for(const k of ["admin","free","play"])$(k).hidden=v!==k;
+  for(const k of ["free","play"])$("t"+k).setAttribute("aria-current",v===k?"page":"false");
   if(v==="admin")renderAdmin();else if(v==="free")renderFree();else draw()}
 window.addEventListener("hashchange",route);
 function setStatus(t,warn){const e=$("astatus");e.textContent=t;e.className="status"+(warn?" warn":"")}
@@ -482,7 +510,6 @@ function renderAdmin(){
   if(canEdit&&!inqLoaded&&typeof loadInq==="function"){inqLoaded=true;loadInq()}
   if(!canEdit){INQ=[];inqLoaded=false}
   if(typeof renderInq==="function")renderInq();
-  adminTab();
 }
 $("aq").addEventListener("input",()=>{aLimit=PAGE;renderAdmin()});
 $("atag").addEventListener("change",()=>{aLimit=PAGE;renderAdmin()});
@@ -612,7 +639,7 @@ function openQ(type,menu){qType=type||"etc";qChips();$("qmenu").value=menu||"";$
   const d=$("qdlg");if(d.showModal)d.showModal();else d.setAttribute("open","");$("qtext").focus()}
 const closeQ=()=>{const d=$("qdlg");if(d.close)d.close();else d.removeAttribute("open")};
 $("qopen").addEventListener("click",()=>openQ("etc"));
-$("report").addEventListener("click",()=>current&&openQ("info",current.n));
+$("tags").addEventListener("click",e=>{if(e.target.closest("#report")&&current)openQ("info",current.n)});
 $("qcancel").addEventListener("click",closeQ);
 $("qtypes").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;qType=b.dataset.k;qChips()});
 $("qtext").addEventListener("input",()=>{$("qcnt").textContent=`${$("qtext").value.length} / 1000`});
@@ -636,7 +663,7 @@ function renderInq(){
   $("inbox").hidden=!canEdit;
   const un=INQ.filter(q=>!q.read).length;
   $("qunread").textContent=un?`${un}`:"";
-  $("tadmin").textContent=canEdit&&un?`메뉴 관리 · 문의 ${un}`:"메뉴 관리";
+  document.title=canEdit&&un?`(${un}) 관리자 · 오늘의 메뉴는`:ADMIN?"관리자 · 오늘의 메뉴는":document.title;
   $("qallread").disabled=!un;
   $("qlist").innerHTML=!inqLoaded?`<li class="empty">불러오는 중…</li>`:INQ.length?INQ.map(q=>`<li class="${q.read?"":"new"}"><div class="qhead"><span class="tag">${esc(QTYPES[q.type]||"기타")}</span>${q.menu?`<b>${esc(q.menu)}</b>`:""}<time>${qDate(q.t)}</time>${q.read?"":"<span>새 문의</span>"}</div><p class="qtext">${esc(q.text)}</p>${q.contact?`<p class="qhead">연락처: ${esc(q.contact)}</p>`:""}<div class="qacts"><button data-q="${esc(q.id)}" data-a="read">${q.read?"안 읽음으로":"읽음"}</button><button class="del" data-q="${esc(q.id)}" data-a="del">삭제</button></div></li>`).join(""):`<li class="empty">아직 받은 문의가 없어요.</li>`;
 }

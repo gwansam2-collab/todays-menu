@@ -1,6 +1,6 @@
 # 오늘의 메뉴는?
 
-점심·저녁 메뉴를 골라 주는 돌림판입니다. 13개 종류, 289개 기본 메뉴가 들어 있고 메뉴 하나가 여러 종류에 속할 수 있습니다. `#free`에서는 빈 돌림판을 직접 채워 돌릴 수 있고, 관리자는 `#admin` 화면에서 전체 메뉴를 검색하고 추가·수정·삭제할 수 있습니다.
+점심·저녁 메뉴를 골라 주는 돌림판입니다. 13개 종류, 289개 기본 메뉴가 들어 있고 메뉴 하나가 여러 종류에 속할 수 있습니다. `#free`에서는 빈 돌림판을 직접 채워 돌릴 수 있고, 관리자는 `/admin` 주소(작은 별도 화면)에서 전체 메뉴를 검색하고 추가·수정·삭제할 수 있습니다.
 
 ## 구성
 
@@ -21,7 +21,7 @@ lib/store.js        Upstash Redis 저장, 입력 검사, 비밀번호 비교
 1. 이 저장소를 Vercel에서 **Add New → Project → Import** 합니다. Framework Preset은 **Other**, 빌드 설정은 기본값 그대로 둡니다.
 2. 프로젝트의 **Storage** 탭에서 **Upstash for Redis**(Marketplace)를 만들고 이 프로젝트에 연결합니다. `KV_REST_API_URL`, `KV_REST_API_TOKEN` 환경 변수가 자동으로 들어갑니다.
 3. **Settings → Environment Variables**에 `ADMIN_PASSWORD`를 추가합니다. 길고 추측하기 어려운 값을 쓰세요.
-4. 다시 배포(Redeploy)하면 끝입니다. `https://<프로젝트>.vercel.app/#admin`에서 로그인해 메뉴를 관리합니다.
+4. 다시 배포(Redeploy)하면 끝입니다. `https://<프로젝트>.vercel.app/admin`에서 로그인해 메뉴를 관리합니다.
 
 ## 로컬 실행
 
