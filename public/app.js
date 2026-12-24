@@ -208,8 +208,8 @@ function renderAdmin(){
   if(typeof renderLog==="function")renderLog();
   if(canEdit&&!bkLoaded&&typeof loadBk==="function"){bkLoaded=true;loadBk()}
   if(canEdit&&!errLoaded&&typeof loadErr==="function"){errLoaded=true;loadErr()}
-  if(!canEdit){BKS=[];bkLoaded=false;ERRS=[];errLoaded=false;ME=""}
-  if(typeof renderBk==="function"){renderBk();renderErr();$("awho").textContent=canEdit&&ME?` · ${ME}`:""}
+  if(!canEdit){BKS=[];bkLoaded=false;ERRS=[];errLoaded=false}
+  if(typeof renderBk==="function"){renderBk();renderErr()}
 }
 $("aq").addEventListener("input",()=>{aLimit=PAGE;renderAdmin()});
 $("atag").addEventListener("change",()=>{aLimit=PAGE;renderAdmin()});
@@ -405,7 +405,7 @@ function loadLog(){logApi("GET").catch(err=>{logLoaded=true;LOGS=[];renderLog();
 function renderLog(){
   $("logbox").hidden=!canEdit;
   const shown=LOGS.slice(0,logLimit);
-  $("llist").innerHTML=!logLoaded?`<li class="empty">불러오는 중…</li>`:shown.length?shown.map(e=>`<li><div class="qhead"><span class="op ${esc(e.op)}">${esc(OPS[e.op]||e.op)}</span><b>${esc(e.n)}</b><time>${qDate(e.t)}</time>${e.by?`<span>${esc(e.by)}</span>`:""}</div><p class="ldiff">${diffOf(e).map(x=>`<span>${esc(x)}</span>`).join("")}</p>${e.op==="bulk"?"":`<div class="qacts"><button data-h="${esc(e.h)}">`}${e.op==="bulk"?"":logArm===e.h?"정말 되돌릴까요? 한 번 더 누르세요":e.before?"이 변경 전으로 되돌리기":"이 추가 취소하기"}${e.op==="bulk"?"":"</button></div>"}</li>`).join(""):`<li class="empty">아직 바뀐 내용이 없어요. 기본 메뉴 그대로예요.</li>`;
+  $("llist").innerHTML=!logLoaded?`<li class="empty">불러오는 중…</li>`:shown.length?shown.map(e=>`<li><div class="qhead"><span class="op ${esc(e.op)}">${esc(OPS[e.op]||e.op)}</span><b>${esc(e.n)}</b><time>${qDate(e.t)}</time></div><p class="ldiff">${diffOf(e).map(x=>`<span>${esc(x)}</span>`).join("")}</p>${e.op==="bulk"?"":`<div class="qacts"><button data-h="${esc(e.h)}">`}${e.op==="bulk"?"":logArm===e.h?"정말 되돌릴까요? 한 번 더 누르세요":e.before?"이 변경 전으로 되돌리기":"이 추가 취소하기"}${e.op==="bulk"?"":"</button></div>"}</li>`).join(""):`<li class="empty">아직 바뀐 내용이 없어요. 기본 메뉴 그대로예요.</li>`;
   $("lmore").hidden=LOGS.length<=shown.length;
 }
 $("lreload").addEventListener("click",loadLog);
@@ -420,7 +420,7 @@ $("aexport").addEventListener("click",()=>{
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`todays-menu-${ymd}.json`;document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast(`메뉴 ${MENUS.length}개를 내려받았어요`)});
 // 백업
-let ME="",BKS=[],bkLoaded=false,bkArm=null;
+let BKS=[],bkLoaded=false,bkArm=null;
 async function bkApi(method,body,q){
   const r=await fetch("/api/backup"+(q||""),{method,headers:{"content-type":"application/json","x-admin-token":PW},body:body?JSON.stringify(body):undefined});
   const j=await r.json().catch(()=>({}));
@@ -430,7 +430,7 @@ async function bkApi(method,body,q){
 function loadBk(){bkApi("GET",null,"?list=1").catch(err=>{bkLoaded=true;BKS=[];renderBk();$("bklist").innerHTML=`<li class="empty">${esc(err.message)}</li>`})}
 function renderBk(){
   $("bkbox").hidden=!canEdit;
-  $("bklist").innerHTML=!bkLoaded?`<li class="empty">불러오는 중…</li>`:BKS.length?BKS.map(b=>`<li><div class="qhead"><b>${esc(b.label)}</b><time>${qDate(b.t)}</time><span>메뉴 ${b.n}개</span>${b.by?`<span>${esc(b.by)}</span>`:""}</div><div class="qacts" style="margin-top:6px"><button data-b="${esc(b.label)}">${bkArm===b.label?"정말 이 백업으로 바꿀까요? 한 번 더 누르세요":"이 백업으로 되돌리기"}</button></div></li>`).join(""):`<li class="empty">아직 백업이 없어요. 메뉴를 한 번이라도 고치면 다음 새벽부터 쌓여요.</li>`;
+  $("bklist").innerHTML=!bkLoaded?`<li class="empty">불러오는 중…</li>`:BKS.length?BKS.map(b=>`<li><div class="qhead"><b>${esc(b.label)}</b><time>${qDate(b.t)}</time><span>메뉴 ${b.n}개</span></div><div class="qacts" style="margin-top:6px"><button data-b="${esc(b.label)}">${bkArm===b.label?"정말 이 백업으로 바꿀까요? 한 번 더 누르세요":"이 백업으로 되돌리기"}</button></div></li>`).join(""):`<li class="empty">아직 백업이 없어요. 메뉴를 한 번이라도 고치면 다음 새벽부터 쌓여요.</li>`;
 }
 $("bknow").addEventListener("click",()=>bkApi("POST",{action:"now"}).then(()=>toast("지금 상태를 백업했어요")).catch(err=>toast(err.message)));
 $("bklist").addEventListener("click",e=>{const b=e.target.closest("button[data-b]");if(!b)return;const l=b.dataset.b;
@@ -491,7 +491,7 @@ async function api(method,body){
 async function login(pw){
   const r=await fetch("/api/login",{method:"POST",headers:{"x-admin-password":pw}});
   const k=r.ok?await r.clone().json().catch(()=>({})):{};
-  if(r.ok&&k.token){PW=k.token;ME=k.user||"";canEdit=true;try{sessionStorage.setItem("tm-tok",k.token)}catch(e){}return true}
+  if(r.ok&&k.token){PW=k.token;canEdit=true;try{sessionStorage.setItem("tm-tok",k.token)}catch(e){}return true}
   const j=await r.json().catch(()=>({}));
   return j.error||(r.status===401?"비밀번호가 맞지 않아요.":"로그인하지 못했어요. 잠시 뒤 다시 시도해 주세요.");
 }
@@ -504,7 +504,7 @@ $("aout").addEventListener("click",()=>{PW="";canEdit=false;try{sessionStorage.r
   catch(e){try{const r=await fetch("menus.json");src="file";setMenus(await r.json())}catch(e2){src="file";setMenus([])}}
   // 예전 방식으로 저장된 비밀번호는 지우고, 저장된 토큰이 아직 유효한지만 확인한다
   let tok="";try{sessionStorage.removeItem("tm-pw");tok=sessionStorage.getItem("tm-tok")||""}catch(e){}
-  if(tok&&src==="api"){const me=await fetch("/api/login",{method:"POST",headers:{"x-admin-token":tok}}).then(r=>r.ok?r.json():null).catch(()=>null);const ok=!!me;if(ok){ME=me.user||"";PW=tok;canEdit=true;if(!$("admin").hidden)renderAdmin()}else{try{sessionStorage.removeItem("tm-tok")}catch(e){}}}
+  if(tok&&src==="api"){const me=await fetch("/api/login",{method:"POST",headers:{"x-admin-token":tok}}).then(r=>r.ok?r.json():null).catch(()=>null);const ok=!!me;if(ok){PW=tok;canEdit=true;if(!$("admin").hidden)renderAdmin()}else{try{sessionStorage.removeItem("tm-tok")}catch(e){}}}
 })();
 route();
 

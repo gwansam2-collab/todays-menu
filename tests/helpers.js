@@ -24,7 +24,6 @@ require.cache[mod] = { id: mod, filename: mod, loaded: true, exports: { Redis: F
 process.env.KV_REST_API_URL = "http://fake";
 process.env.KV_REST_API_TOKEN = "fake";
 process.env.ADMIN_PASSWORD = "test-password-1";
-process.env.ADMIN_USERS = "민지:minji-password;짧음:123";
 
 function reset() {
   for (const k of Object.keys(S)) delete S[k];

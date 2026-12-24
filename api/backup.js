@@ -16,10 +16,10 @@ module.exports = async (req, res) => {
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
     let r;
     if (body.action === "now") {
-      r = await backup("수동 " + stamp(), a.user);
+      r = await backup("수동 " + stamp());
       if (r.skipped) r = { error: "기본 메뉴 그대로라 백업할 게 없거나, 방금 같은 이름으로 백업했어요." };
-    } else if (body.action === "restore" && typeof body.label === "string") r = await restoreBackup(body.label, a.user);
-    else if (body.action === "import") r = await importAll(body.menus, a.user);
+    } else if (body.action === "restore" && typeof body.label === "string") r = await restoreBackup(body.label);
+    else if (body.action === "import") r = await importAll(body.menus);
     else return res.status(400).json({ error: "무엇을 할지 알 수 없어요." });
     if (r.error) return res.status(400).json(r);
     return res.status(200).json({ ...(await list()), backups: await backups(), items: await history() });

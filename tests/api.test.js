@@ -20,7 +20,6 @@ test("메뉴 목록은 누구나 볼 수 있고, 저장소가 비어 있으면 �
 test("비밀번호로 로그인하면 토큰을 주고, 토큰으로 메뉴를 고칠 수 있다", async () => {
   const r = await login();
   assert.equal(r.status, 200);
-  assert.equal(r.json.user, "관리자");
   const menus = (await call("menus")).json.menus;
   const z = menus.find((m) => m.n === "짜장면");
   const e = await call("menus", { method: "POST", headers: auth(r.json.token), body: { ...z, v: true } });
@@ -42,14 +41,12 @@ test("비밀번호를 5번 틀리면 30분 동안 맞는 비밀번호도 막는�
   assert.equal((await login("test-password-1", "3.3.3.3")).status, 200);
 });
 
-test("ADMIN_USERS로 여러 관리자를 두고, 변경 기록에 이름이 남는다 (8자 미만 비밀번호는 무시)", async () => {
-  const r = await login("minji-password");
-  assert.equal(r.json.user, "민지");
-  assert.equal((await login("123", "4.4.4.4")).status, 401);
-  await call("menus", { method: "POST", headers: auth(r.json.token), body: { n: "테스트국밥", c: ["한식"] } });
-  const h = await call("history", { headers: auth(r.json.token) });
-  assert.equal(h.json.items[0].by, "민지");
+test("메뉴를 추가하면 변경 기록에 남는다", async () => {
+  const tok = (await login()).json.token;
+  await call("menus", { method: "POST", headers: auth(tok), body: { n: "테스트국밥", c: ["한식"] } });
+  const h = await call("history", { headers: auth(tok) });
   assert.equal(h.json.items[0].op, "add");
+  assert.equal(h.json.items[0].n, "테스트국밥");
 });
 
 test("변경 기록으로 수정을 되돌릴 수 있다", async () => {
