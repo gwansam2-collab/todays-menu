@@ -78,6 +78,11 @@ button:hover{background:var(--soft)}
 .hpick select{font:inherit;font-size:16px;min-height:44px;padding:0 8px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-width:0}
 @media(max-width:600px){.hpick{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hpick #hmenu{grid-column:1/-1;order:-1}.hpick button{grid-column:1/-1}}
 .empty{color:var(--mute)}
+.passed{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin-top:10px;font-size:14px;color:var(--mute)}
+.passed span{display:inline-flex;align-items:center;gap:2px;background:var(--soft);color:var(--ink);border-radius:99px;padding:2px 2px 2px 12px}
+.passed s{text-decoration-color:var(--mute)}
+.passed span button{min-height:30px;border:0;padding:0 8px;background:none;text-decoration:none}
+.passed .linkbtn{color:var(--mute);font-size:13px}
 .mine{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .mine span{display:inline-flex;align-items:center;gap:4px;background:var(--soft);border-radius:99px;padding:2px 4px 2px 12px}
 .mine button{min-height:32px;border:0;padding:0 8px;background:none}
@@ -191,6 +196,7 @@ dialog::backdrop{background:rgba(27,21,18,.55)}
       <button class="hub" id="spin">돌리기</button>
     </div>
     <p class="count" id="count"></p>
+    <div class="passed" id="passed" hidden></div>
   </section>
   <section>
     <div class="ticket" aria-live="polite">
@@ -200,7 +206,7 @@ dialog::backdrop{background:rgba(27,21,18,.55)}
       <div class="meta" id="tags"></div>
       <div class="acts">
         <button class="go" id="eat">이걸로 먹을게요</button>
-        <button id="again">다시 돌리기</button>
+        <button id="again">이거 말고 다시</button>
         <button id="share" disabled>공유하기</button>
       </div>
     </div>
@@ -365,14 +371,18 @@ const cl=c=>Array.isArray(c)?c:[c];
 st.mine=st.mine.map(m=>({n:m.n,c:cl(m.c)}));
 let MENUS=[],loaded=false;
 const all=()=>MENUS.concat(st.mine.map(m=>({n:m.n,c:m.c,t:[],a:[],s:[],d:[],k:"meal",p:[],mine:true})));
+// 오늘 패스한 메뉴: '이거 말고 다시'로 뺀 메뉴는 그날 하루 후보에서 빠진다
+const today=()=>new Date().toDateString();
+if(!st.pass||st.pass.d!==today()||!Array.isArray(st.pass.n))st.pass={d:today(),n:[]};
+const passed=()=>{if(st.pass.d!==today())st.pass={d:today(),n:[]};return st.pass.n};
 const recent=()=>{const lim=Date.now()-3*864e5;return new Set(st.hist.filter(h=>h.t>lim).map(h=>h.n))};
 const KIND={meal:"식사",side:"곁들이·안주",snack:"간식·디저트"};
 const kindOk=m=>{const k=m.k||"meal";return k==="meal"||(k==="side"&&(st.side||st.cats.includes("야식·술안주")))||(k==="snack"&&(st.snack||st.cats.includes("디저트·카페")))};
 const safe=m=>!(st.alg.length&&(st.strict?m.a.concat(m.s):m.a).some(x=>st.alg.includes(x)))&&!(st.dis.length&&m.d.some(x=>st.dis.includes(x)));
 function pairs(m){return (m.p||[]).map(n=>MENUS.find(x=>x.n===n)).filter(x=>x&&safe(x)).map(x=>x.n)}
 function pool(){
-  const r=st.skip?recent():new Set();
-  let p=all().filter(m=>(!st.cats.length||m.c.some(c=>st.cats.includes(c)))&&!r.has(m.n)&&kindOk(m)&&safe(m));
+  const r=st.skip?recent():new Set(),pset=new Set(passed());
+  let p=all().filter(m=>(!st.cats.length||m.c.some(c=>st.cats.includes(c)))&&!r.has(m.n)&&!pset.has(m.n)&&kindOk(m)&&safe(m));
   if(st.moods.length){const q=p.filter(m=>m.mine||st.moods.every(x=>m.t.includes(x)));p=q}
   return p;
 }
@@ -398,12 +408,17 @@ function drawWheel(cx,items,angle,msg){
   cx.beginPath();cx.arc(c,c,R,0,7);cx.lineWidth=14;cx.strokeStyle="#1b1512";cx.stroke();
   for(let i=0;i<n;i++){const s=angle+i*a-Math.PI/2;cx.beginPath();cx.arc(c+Math.cos(s)*(R-2),c+Math.sin(s)*(R-2),7,0,7);cx.fillStyle="#ffc21a";cx.fill()}
 }
+function renderPassed(total){
+  const l=passed(),el=$("passed");el.hidden=!l.length;if(!l.length){el.innerHTML="";return}
+  el.innerHTML=`<b style="font-weight:400">오늘 패스:</b>`+l.map((n,i)=>`<span><s>${esc(n)}</s><button data-i="${i}" aria-label="${esc(n)} 다시 후보에 넣기">✕</button></span>`).join("")+(l.length>1||!total?`<button class="linkbtn" data-all="1">${total?"전부 되살리기":"패스한 메뉴 다시 넣기"}</button>`:"");
+}
 function refresh(){
   if(spinning)return;
   items=pool();
   if(items.length>24){const sh=items.slice();for(let i=sh.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[sh[i],sh[j]]=[sh[j],sh[i]]}items=sh.slice(0,24)}
   const total=pool().length;
-  $("count").textContent=!loaded?"":total?`후보 ${total}개${total>24?" 중 24개를 골라 올렸어요. 돌릴 때마다 바뀌어요":""}`:"종류나 기분을 조금 풀어 주세요";
+  $("count").textContent=!loaded?"":total?`후보 ${total}개${total>24?" 중 24개를 골라 올렸어요. 돌릴 때마다 바뀌어요":""}`:passed().length?"후보를 전부 패스했어요. 패스한 메뉴를 다시 넣어 볼까요?":"종류나 기분을 조금 풀어 주세요";
+  renderPassed(total);
   $("spin").disabled=!total;draw();renderPick();
 }
 function show(m,lead){
@@ -457,7 +472,11 @@ $("strict").addEventListener("click",()=>{st.strict=!st.strict;save();renderFilt
 $("algs").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;toggle("alg",b.dataset.k);save();renderFilters();refresh()});
 $("skip").addEventListener("click",()=>{st.skip=!st.skip;save();renderFilters();refresh()});
 $("spin").addEventListener("click",spin);
-$("again").addEventListener("click",spin);
+$("again").addEventListener("click",()=>{if(spinning)return;
+  if(current&&!passed().includes(current.n)){st.pass.n.push(current.n);save()}
+  refresh();if(pool().length)spin();else show(null,"후보가 없어요")});
+$("passed").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||spinning)return;
+  if(b.dataset.all)st.pass.n=[];else st.pass.n.splice(+b.dataset.i,1);save();refresh()});
 $("hcat").innerHTML+=CATS.map(c=>`<option>${esc(c)}</option>`).join("");
 function renderPick(){
   const c=$("hcat").value,cur=$("hmenu").value;
